@@ -86,6 +86,7 @@ fun StoryListScreen(
 
         is UiState.Content -> {
           StoryList(
+            viewModel = viewModel,
             content = uiState,
             onUpKeyPressed = viewModel::onUpKeyPressed,
             onDownKeyPressed = viewModel::onDownKeyPressed,
@@ -106,6 +107,7 @@ fun StoryListScreen(
 
 @Composable
 private fun StoryList(
+  viewModel: StoryListViewModel,
   content: UiState.Content,
   onUpKeyPressed: () -> Unit,
   onDownKeyPressed: () -> Unit,
@@ -128,6 +130,10 @@ private fun StoryList(
 
           Keyboard.Enter -> {
             onSelectStory(content.stories[content.focusedIndex].id)
+          }
+
+          Keyboard.F5, Keyboard.R -> {
+            viewModel.reload()
           }
 
           else -> return@onKeyEvent false

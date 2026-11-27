@@ -32,11 +32,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.jraf.hntui.data.hnapi.HnApiRepository
 import org.jraf.hntui.data.storage.db.StorageRepository
+import org.jraf.hntui.util.Signal
 import org.jraf.hntui.util.TuiViewModel
 import org.jraf.klibhn.model.Story
 import kotlin.time.Duration.Companion.seconds
@@ -72,13 +73,10 @@ class StoryListViewModel(
   private val focusedIndex = MutableStateFlow(0)
   private val scroll = MutableStateFlow(0)
 
-  private var storyIdsCount = 0
-  private val storyIds: Flow<Result<List<Story.Id>>> = flow {
-    emit(
-      hnApiRepository.getBestStoryIds().also {
-        storyIdsCount = it.getOrNull()?.size ?: 0
-      },
-    )
+  private val reloadSignal = Signal()
+
+  private val storyIds: Flow<Result<List<Story.Id>>> = reloadSignal.map {
+    hnApiRepository.getBestStoryIds()
   }
 
   private var storyOverViews = emptyList<Story>()
@@ -156,9 +154,10 @@ class StoryListViewModel(
   }
 
   fun onDownKeyPressed() {
-    if (uiState.value !is UiState.Content) return
+    val uiState = uiState.value
+    if (uiState !is UiState.Content) return
     val newFocusIndex = focusedIndex.value + 1
-    if (newFocusIndex > storyIdsCount - 1) return
+    if (newFocusIndex > uiState.stories.size - 1) return
 
     val additionalMargin = (screenHeight * SCROLL_ADDITIONAL_MARGIN_FACTOR).toInt()
     if (newFocusIndex >= (requestedStoryCount.value ?: 0) - additionalMargin) {
@@ -167,7 +166,7 @@ class StoryListViewModel(
     focusedIndex.value = newFocusIndex
 
     if (newFocusIndex >= scroll.value + screenHeight - additionalMargin) {
-      scroll.value = (scroll.value + 1).coerceAtMost(storyIdsCount - screenHeight)
+      scroll.value = (scroll.value + 1).coerceAtMost(uiState.stories.size - screenHeight)
     }
   }
 
@@ -175,6 +174,11 @@ class StoryListViewModel(
     viewModelScope.launch {
       storageRepository.markStoryAsViewed(storyId)
     }
+  }
+
+  fun reload() {
+    scroll.value = 0
+    reloadSignal()
   }
 }
 

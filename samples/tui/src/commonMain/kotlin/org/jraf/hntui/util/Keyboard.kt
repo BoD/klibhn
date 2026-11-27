@@ -34,8 +34,7 @@ object Keyboard {
   val ArrowLeft = KeyEvent("ArrowLeft")
   val ArrowRight = KeyEvent("ArrowRight")
   val Enter = KeyEvent("Enter")
-  val Minus = KeyEvent("-")
-  val Plus = KeyEvent("+")
-  val Equals = KeyEvent("=")
   val Q = KeyEvent("q")
+  val R = KeyEvent("r")
+  val F5 = KeyEvent("F5")
 }
