@@ -38,10 +38,52 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.ExperimentalTime
 
-class HnHtmlParserTest {
+class HtmlParsersTest {
+  @Test
+  fun parseBestStoriesInPageOrder() {
+    val stories = HnStoryListHtmlParser().parseStoryList(readBestStoriesFixture("stories-best.html"))
+    assertEquals(30, stories.size)
+    assertEquals(listOf(50660180L, 50655664L, 50647673L), stories.take(3).map { it.id.id })
+    assertEquals(50655868L, stories.last().id.id)
+
+    val story = stories.first()
+    assertEquals("2026-11-26T21:47:45Z", story.creationDate.toString())
+    assertEquals("AI made self-hosting fun again", story.title)
+    assertEquals("jlelse", story.author)
+    assertEquals(1048, story.score)
+    assertEquals("https://janlukas.blog/posts/ai-self-hosting", story.url)
+    assertEquals(494, story.commentCount)
+  }
+
+  @Test
+  fun parseListedStoryWithoutExternalUrl() {
+    val story = HnStoryListHtmlParser().parseStoryList(readBestStoriesFixture("stories-best.html"))[1]
+    assertEquals("Tell HN: Happy Thanksgiving", story.title)
+    assertEquals("ericmay", story.author)
+    assertEquals(157, story.commentCount)
+    assertNull(story.url)
+  }
+
+  @Test
+  fun parseListedStoriesWithOneOrNoComments() {
+    val html = readBestStoriesFixture("stories-best.html")
+      .replace("1048 points", "1 point")
+      .replace("494&nbsp;comments", "1&nbsp;comment")
+      .replace("157&nbsp;comments", "discuss")
+    val stories = HnStoryListHtmlParser().parseStoryList(html)
+    assertEquals(1, stories[0].score)
+    assertEquals(1, stories[0].commentCount)
+    assertEquals(0, stories[1].commentCount)
+    assertEquals(543, stories[2].commentCount)
+  }
+
+  private fun readBestStoriesFixture(fileName: String): String {
+    return SystemFileSystem.source(Path("../etc/fixtures/$fileName")).buffered().use { it.readText() }
+  }
+
   @Test
   fun parseStoryWithText() {
-    val html = SystemFileSystem.source(Path("../etc/fixtures/story-with-text.html")).buffered().use { it.readText() }
+    val html = readBestStoriesFixture("story-with-text.html")
     val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     assertEquals(50319510, storyWithComments.id.id)
     assertEquals("2026-10-31T19:56:53Z", storyWithComments.creationDate.toString())
@@ -79,21 +121,21 @@ class HnHtmlParserTest {
 
   @Test
   fun parseStoryWithoutText() {
-    val html = SystemFileSystem.source(Path("../etc/fixtures/story-without-text.html")).buffered().use { it.readText() }
+    val html = readBestStoriesFixture("story-without-text.html")
     val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     assertNull(storyWithComments.text)
   }
 
   @Test
   fun parseStoryWithoutUrl() {
-    val html = SystemFileSystem.source(Path("../etc/fixtures/story-without-url.html")).buffered().use { it.readText() }
+    val html = readBestStoriesFixture("story-without-url.html")
     val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     assertNull(storyWithComments.url)
   }
 
   @Test
   fun parseStoryWithoutText2() {
-    val html = SystemFileSystem.source(Path("../etc/fixtures/story-without-text-2.html")).buffered().use { it.readText() }
+    val html = readBestStoriesFixture("story-without-text-2.html")
     val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     val comment0 = storyWithComments.comments[0]
     assertTrue(comment0.text.startsWith("With this new Ternary Bonsai"))

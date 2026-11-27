@@ -37,7 +37,6 @@ sealed interface Story {
   val title: String
   val author: String
   val score: Int
-  val text: String?
   val url: String?
   val commentCount: Int
 
@@ -48,7 +47,6 @@ sealed interface Story {
     override val title: String
     override val author: String
     override val score: Int
-    override val text: String?
     override val url: String?
     override val commentCount: Int
   }
@@ -59,9 +57,9 @@ sealed interface Story {
     override val title: String
     override val author: String
     override val score: Int
-    override val text: String?
     override val url: String?
     override val commentCount: Int
+    val text: String?
     val comments: List<Comment>
   }
 

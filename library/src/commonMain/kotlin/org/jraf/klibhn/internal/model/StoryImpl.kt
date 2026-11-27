@@ -39,7 +39,6 @@ internal interface StoryImpl {
     override val title: String,
     override val author: String,
     override val score: Int,
-    override val text: String?,
     override val url: String?,
     override val commentCount: Int,
   ) : Story.Overview

@@ -27,11 +27,98 @@
 
 package org.jraf.klibhn.internal.client.html
 
+import org.jraf.klibhn.internal.model.StoryImpl
 import org.jraf.klibhn.model.Story
+import org.jraf.klibregexdsl.Characters
+import org.jraf.klibregexdsl.Digit
+import org.jraf.klibregexdsl.Group
+import org.jraf.klibregexdsl.Sequence
+import org.jraf.klibregexdsl.WhitespaceCharacter
+import org.jraf.klibregexdsl.characterClass
+import org.jraf.klibregexdsl.negation
+import org.jraf.klibregexdsl.oneOrMoreTimes
+import org.jraf.klibregexdsl.zeroOrMoreTimes
 import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 internal class HnStoryListHtmlParser {
+  private val attributeValue = negation(characterClass('"')).oneOrMoreTimes()
+
+  private val storyIdRegex = Sequence(
+    Characters("""<tr class="athing submission" id=""""),
+    Group(Digit.oneOrMoreTimes()),
+    Characters("""">"""),
+  ).toRegex()
+
+  private val titleRegex = Sequence(
+    Characters("""<span class="titleline"><a href=""""),
+    Group(attributeValue), // URL
+    Characters("\""),
+    negation(characterClass('>')).zeroOrMoreTimes(),
+    Characters(">"),
+    Group(negation(characterClass('<')).oneOrMoreTimes()), // Title
+    Characters("</a>"),
+  ).toRegex()
+
+  private val subtextStartRegex = Sequence(
+    WhitespaceCharacter.zeroOrMoreTimes(),
+    Characters("""<tr><td colspan="2"></td><td class="subtext">"""),
+  ).toRegex()
+
+  private val authorRegex = Sequence(
+    Characters("""<a href="user?id="""),
+    Group(attributeValue),
+    Characters("\""),
+  ).toRegex()
+
+  private val creationDateRegex = Sequence(
+    Characters("""<span class="age" title=""""),
+    Group(attributeValue),
+    Characters("\""),
+  ).toRegex()
+
+  private val scoreRegex = Sequence(
+    Characters("""<span class="score" id="score_"""),
+    Digit.oneOrMoreTimes(),
+    Characters("""">"""),
+    Group(Digit.oneOrMoreTimes()),
+    Characters(" point"),
+  ).toRegex()
+
+  private val commentCountRegex = Sequence(
+    Characters("""<a href="item?id="""),
+    Digit.oneOrMoreTimes(),
+    Characters("""">"""),
+    Group(Digit.oneOrMoreTimes()),
+    Characters("&nbsp;comment"),
+  ).toRegex()
+
   fun parseStoryList(htmlStr: String): List<Story.Overview> {
-    TODO("Not yet implemented")
+    return storyIdRegex.findAll(htmlStr).mapNotNull { storyMatch ->
+      val rowStart = storyMatch.range.last + 1
+      val rowEnd = htmlStr.indexOf("</tr>", rowStart)
+      if (rowEnd == -1) return@mapNotNull null
+      val titleMatch = titleRegex.find(htmlStr.substring(rowStart, rowEnd)) ?: return@mapNotNull null
+      val (url, title) = titleMatch.destructured
+
+      // The metadata is in the next row. Match it here so a missing row cannot borrow another story's metadata.
+      val subtextMatch = subtextStartRegex.matchAt(htmlStr, rowEnd + "</tr>".length) ?: return@mapNotNull null
+      val subtextStart = subtextMatch.range.last + 1
+      val subtextEnd = htmlStr.indexOf("</td>", subtextStart)
+      if (subtextEnd == -1) return@mapNotNull null
+      val subtext = htmlStr.substring(subtextStart, subtextEnd)
+      val author = authorRegex.find(subtext)?.groupValues?.get(1) ?: return@mapNotNull null
+      val creationDate = creationDateRegex.find(subtext)?.groupValues?.get(1) ?: return@mapNotNull null
+
+      StoryImpl.Overview(
+        id = Story.Id(storyMatch.groupValues[1].toLong()),
+        creationDate = Instant.parse(creationDate + "Z"),
+        title = title,
+        author = author,
+        score = scoreRegex.find(subtext)?.groupValues?.get(1)?.toInt() ?: 0,
+        url = url.takeIf { it.startsWith("http") },
+        commentCount = commentCountRegex.find(subtext)?.groupValues?.get(1)?.toInt() ?: 0,
+      )
+    }.toList()
   }
 }
