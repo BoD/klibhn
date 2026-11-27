@@ -23,15 +23,15 @@
  * limitations under the License.
  */
 
-package org.jraf.klibhn.internal.client.json
+@file:OptIn(ExperimentalTime::class)
 
-import kotlinx.serialization.Serializable
+package org.jraf.klibhn.internal.client.html
 
-@Serializable
-internal data class JsonComment(
-  val by: String? = null,
-  val id: Long,
-  val kids: List<Long>? = null,
-  val text: String? = null,
-  val time: Long,
-)
+import org.jraf.klibhn.model.Story
+import kotlin.time.ExperimentalTime
+
+internal class HnStoryListHtmlParser {
+  fun parseStoryList(htmlStr: String): List<Story.Overview> {
+    TODO("Not yet implemented")
+  }
+}

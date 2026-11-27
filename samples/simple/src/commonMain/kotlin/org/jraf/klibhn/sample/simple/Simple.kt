@@ -42,13 +42,10 @@ class Simple {
 
   suspend fun start() {
     hnClient.use { hnClient ->
-      val bestStoryIds = hnClient.getBestStoryIds().getOrThrow()
-      logd(bestStoryIds)
+      val bestStories = hnClient.getBestStories().getOrThrow()
+      logd(bestStories)
 
-      val storyOverview = hnClient.getStoryOverView(bestStoryIds.first()).getOrThrow()
-      logd(storyOverview)
-
-      val storyWithComments = hnClient.getStoryWithComments(bestStoryIds.first()).getOrThrow()
+      val storyWithComments = hnClient.getStoryWithComments(bestStories.first().id).getOrThrow()
       logd(storyWithComments)
     }
   }

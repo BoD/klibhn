@@ -45,7 +45,7 @@ import org.jraf.klibregexdsl.zeroOrMoreTimes
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-internal class HnHtmlParser {
+internal class HnStoryWithCommentsHtmlParser {
   private val idRegex = Sequence(
     Characters("""<link rel="canonical" href="https://news.ycombinator.com/item?id="""),
     Group(Digit.oneOrMoreTimes(QuantifierType.RELUCTANT)),

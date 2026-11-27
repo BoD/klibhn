@@ -23,33 +23,21 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalTime::class)
-
 package org.jraf.klibhn.internal.client
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.ProxyBuilder
 import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.http.URLBuilder
-import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.serialization.json.Json
 import org.jraf.klibhn.client.HnClient
 import org.jraf.klibhn.client.HnClient.Configuration
 import org.jraf.klibhn.client.HnClient.Configuration.Http.LoggingLevel
-import org.jraf.klibhn.internal.client.json.JsonStoryOverview
-import org.jraf.klibhn.internal.model.StoryImpl
 import org.jraf.klibhn.model.Story
 import org.jraf.klibnanolog.logd
-import kotlin.time.ExperimentalTime
-import kotlin.time.Instant
 
 internal class HnClientImpl(
   private var configuration: Configuration,
@@ -60,14 +48,6 @@ internal class HnClientImpl(
 
   private fun provideHttpClient(): HttpClient {
     return createHttpClient(configuration.http) {
-      install(ContentNegotiation) {
-        json(
-          Json {
-            ignoreUnknownKeys = true
-            useAlternativeNames = false
-          },
-        )
-      }
       install(HttpTimeout) {
         requestTimeoutMillis = 60_000
         connectTimeoutMillis = 60_000
@@ -90,6 +70,7 @@ internal class HnClientImpl(
         install(Logging) {
           logger = object : Logger {
             override fun log(message: String) {
+              // TODO: remove klibnanolog dependency
               logd(message)
             }
           }
@@ -105,22 +86,8 @@ internal class HnClientImpl(
     }
   }
 
-  override suspend fun getBestStoryIds(): Result<List<Story.Id>> = runCatching {
-    service.getBestStoryIds().map { Story.Id(it) }
-  }
-
-  override suspend fun getStoryOverView(id: Story.Id): Result<Story.Overview> = runCatching {
-    service.getStoryOverview(id.id).toStoryOverview()
-  }
-
-  override suspend fun getStoryOverviews(ids: List<Story.Id>): Result<List<Story.Overview>> = runCatching {
-    coroutineScope {
-      ids
-        .map { storyId ->
-          async { getStoryOverView(storyId).getOrThrow() }
-        }
-        .awaitAll()
-    }
+  override suspend fun getBestStories(): Result<List<Story.Overview>> = runCatching {
+    service.getBestStories()
   }
 
   override suspend fun getStoryWithComments(id: Story.Id): Result<Story.WithComments> = runCatching {
@@ -136,14 +103,3 @@ internal expect fun createHttpClient(
   configuration: Configuration.Http,
   configure: HttpClientConfig<*>.() -> Unit,
 ): HttpClient
-
-private fun JsonStoryOverview.toStoryOverview() = StoryImpl.Overview(
-  id = Story.Id(id),
-  creationDate = Instant.fromEpochMilliseconds(time * 1000),
-  title = title,
-  author = by,
-  score = score,
-  text = text,
-  url = url,
-  commentCount = descendants,
-)

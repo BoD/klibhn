@@ -28,31 +28,28 @@ package org.jraf.klibhn.internal.client
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
-import org.jraf.klibhn.internal.client.html.HnHtmlParser
-import org.jraf.klibhn.internal.client.json.JsonStoryOverview
+import org.jraf.klibhn.internal.client.html.HnStoryListHtmlParser
+import org.jraf.klibhn.internal.client.html.HnStoryWithCommentsHtmlParser
 import org.jraf.klibhn.model.Story
 
 internal class HnService(
   private val httpClient: HttpClient,
 ) : AutoCloseable {
   private companion object {
-    const val URL_BASE_FIREBASE = "https://hacker-news.firebaseio.com/v0"
-    const val URL_BASE_YCOMBINATOR = "https://news.ycombinator.com"
+    const val BASE_URL = "https://news.ycombinator.com"
   }
 
-  private val parser by lazy { HnHtmlParser() }
+  private val storyListParser by lazy { HnStoryListHtmlParser() }
+  private val storyWithCommentsParser by lazy { HnStoryWithCommentsHtmlParser() }
 
-  suspend fun getBestStoryIds(): List<Long> {
-    return httpClient.get("$URL_BASE_FIREBASE/beststories.json").body()
-  }
-
-  suspend fun getStoryOverview(id: Long): JsonStoryOverview {
-    return httpClient.get("$URL_BASE_FIREBASE/item/$id.json").body()
+  suspend fun getBestStories(): List<Story.Overview> {
+    val htmlStr: String = httpClient.get("$BASE_URL/best").body()
+    return storyListParser.parseStoryList(htmlStr)
   }
 
   suspend fun getStoryWithComments(id: Long): Story.WithComments {
-    val htmlStr: String = httpClient.get("$URL_BASE_YCOMBINATOR/item?id=$id").body()
-    return parser.parseStoryWithComments(htmlStr)
+    val htmlStr: String = httpClient.get("$BASE_URL/item?id=$id").body()
+    return storyWithCommentsParser.parseStoryWithComments(htmlStr)
   }
 
   override fun close() {

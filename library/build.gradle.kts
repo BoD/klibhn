@@ -15,12 +15,7 @@ kotlin {
       dependencies {
         // Ktor
         implementation(libs.ktor.client.core)
-        implementation(libs.ktor.client.contentNegotiation)
         implementation(libs.ktor.client.logging)
-        implementation(libs.ktor.serialization.kotlinx.json)
-
-        // Serialization
-        implementation(libs.kotlinx.serialization.json)
 
         // Regex
         implementation(libs.klibregexdsl)

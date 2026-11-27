@@ -55,11 +55,7 @@ interface HnClient : AutoCloseable {
     }
   }
 
-  suspend fun getBestStoryIds(): Result<List<Story.Id>>
-
-  suspend fun getStoryOverView(id: Story.Id): Result<Story.Overview>
-
-  suspend fun getStoryOverviews(ids: List<Story.Id>): Result<List<Story.Overview>>
+  suspend fun getBestStories(): Result<List<Story.Overview>>
 
   suspend fun getStoryWithComments(id: Story.Id): Result<Story.WithComments>
 }

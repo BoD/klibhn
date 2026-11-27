@@ -42,7 +42,7 @@ class HnHtmlParserTest {
   @Test
   fun parseStoryWithText() {
     val html = SystemFileSystem.source(Path("../etc/fixtures/story-with-text.html")).buffered().use { it.readText() }
-    val storyWithComments = HnHtmlParser().parseStoryWithComments(html)
+    val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     assertEquals(50319510, storyWithComments.id.id)
     assertEquals("2026-10-31T19:56:53Z", storyWithComments.creationDate.toString())
     assertEquals("HackerTube: YouTube built from videos recommended by HN", storyWithComments.title)
@@ -80,21 +80,21 @@ class HnHtmlParserTest {
   @Test
   fun parseStoryWithoutText() {
     val html = SystemFileSystem.source(Path("../etc/fixtures/story-without-text.html")).buffered().use { it.readText() }
-    val storyWithComments = HnHtmlParser().parseStoryWithComments(html)
+    val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     assertNull(storyWithComments.text)
   }
 
   @Test
   fun parseStoryWithoutUrl() {
     val html = SystemFileSystem.source(Path("../etc/fixtures/story-without-url.html")).buffered().use { it.readText() }
-    val storyWithComments = HnHtmlParser().parseStoryWithComments(html)
+    val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     assertNull(storyWithComments.url)
   }
 
   @Test
   fun parseStoryWithoutText2() {
     val html = SystemFileSystem.source(Path("../etc/fixtures/story-without-text-2.html")).buffered().use { it.readText() }
-    val storyWithComments = HnHtmlParser().parseStoryWithComments(html)
+    val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     val comment0 = storyWithComments.comments[0]
     assertTrue(comment0.text.startsWith("With this new Ternary Bonsai"))
   }
