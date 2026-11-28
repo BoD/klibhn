@@ -30,12 +30,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.jakewharton.mosaic.layout.ContentDrawScope
+import com.jakewharton.mosaic.layout.DrawModifier
 import com.jakewharton.mosaic.modifier.Modifier
 import com.jakewharton.mosaic.ui.Layout
 import com.jakewharton.mosaic.ui.unit.Constraints
 
 /**
- * Note: can only receive 1 child.
+ * Composes a single child with the constraints reported by its parent.
+ * A resize can leave the child blank until recomposition sees the new constraints.
  */
 @Composable
 fun WithConstraints(
@@ -43,18 +46,23 @@ fun WithConstraints(
   content: @Composable (Constraints) -> Unit,
 ) {
   var currentConstraints by remember { mutableStateOf<Constraints?>(null) }
+  val composedConstraints = currentConstraints
 
   Layout(
-    modifier = modifier,
+    modifier = modifier then DrawWhenConstraintsMatch { currentConstraints == composedConstraints },
     content = {
-      currentConstraints?.let { content(it) }
+      composedConstraints?.let { content(it) }
     },
   ) { measurables, constraints ->
     if (currentConstraints != constraints) {
       currentConstraints = constraints
     }
 
-    val child = measurables.singleOrNull()?.measure(constraints)
+    val child = if (constraints == composedConstraints) {
+      measurables.singleOrNull()?.measure(constraints)
+    } else {
+      null
+    }
     layout(
       width = child?.width ?: constraints.minWidth,
       height = child?.height ?: constraints.minHeight,
@@ -62,4 +70,17 @@ fun WithConstraints(
       child?.place(0, 0)
     }
   }
+}
+
+private class DrawWhenConstraintsMatch(
+  private val constraintsMatch: () -> Boolean,
+) : DrawModifier {
+  override fun ContentDrawScope.draw() {
+    // Mosaic can draw previously measured children even when this layout skips placing them.
+    if (constraintsMatch()) {
+      drawContent()
+    }
+  }
+
+  override fun toString() = "DrawWhenConstraintsMatch"
 }
