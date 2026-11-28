@@ -1,0 +1,137 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../klibhn/1.0.0-SNAPSHOT/klibhn-1.0.0-SNAPSHOT.module",
+    "group": "org.jraf.klibhn",
+    "module": "klibhn",
+    "version": "1.0.0-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "jvmApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "klibhn-jvm-1.0.0-SNAPSHOT.jar",
+          "url": "klibhn-jvm-1.0.0-SNAPSHOT.jar",
+          "size": 55313,
+          "sha512": "c1e215ce13c3ed3f6dd74176d5608454ca564d1564112fd56403d17a941de9b12f860ca542a4e7f12f03a760437c376560d5fc7c94565bcce4e429597de82bc6",
+          "sha256": "3a008ca663e1f96f037a290136f25c9b65c384160407544b05acc572230a0a7b",
+          "sha1": "3ff66f6a0eefdbcec2ea31cb2717f1e52d5da14f",
+          "md5": "238142b7ad1cd6b5eb899abf2dcd94c1"
+        }
+      ]
+    },
+    {
+      "name": "jvmRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.0"
+          }
+        },
+        {
+          "group": "io.ktor",
+          "module": "ktor-client-okhttp",
+          "version": {
+            "requires": "3.6.1"
+          }
+        },
+        {
+          "group": "io.ktor",
+          "module": "ktor-client-core",
+          "version": {
+            "requires": "3.6.1"
+          }
+        },
+        {
+          "group": "io.ktor",
+          "module": "ktor-client-logging",
+          "version": {
+            "requires": "3.6.1"
+          }
+        },
+        {
+          "group": "org.jraf.klibregexdsl",
+          "module": "klibregexdsl",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "org.jraf.klibnanolog",
+          "module": "klibnanolog",
+          "version": {
+            "requires": "1.3.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "klibhn-jvm-1.0.0-SNAPSHOT.jar",
+          "url": "klibhn-jvm-1.0.0-SNAPSHOT.jar",
+          "size": 55313,
+          "sha512": "c1e215ce13c3ed3f6dd74176d5608454ca564d1564112fd56403d17a941de9b12f860ca542a4e7f12f03a760437c376560d5fc7c94565bcce4e429597de82bc6",
+          "sha256": "3a008ca663e1f96f037a290136f25c9b65c384160407544b05acc572230a0a7b",
+          "sha1": "3ff66f6a0eefdbcec2ea31cb2717f1e52d5da14f",
+          "md5": "238142b7ad1cd6b5eb899abf2dcd94c1"
+        }
+      ]
+    },
+    {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "files": [
+        {
+          "name": "klibhn-jvm-1.0.0-SNAPSHOT-sources.jar",
+          "url": "klibhn-jvm-1.0.0-SNAPSHOT-sources.jar",
+          "size": 16178,
+          "sha512": "b49afbc5abbc6eaf6ca721cc3b9389762f46131c10f2b85b939e9db09223f85aac1e03eac18075f413b77869439f2dd266df57fbe7724ee297e965a3e23f2d0a",
+          "sha256": "c03e287231025f42281028ff3b9a3ff3daa19d99ffc5ccb2c7987c8802242c62",
+          "sha1": "ede1e76f7ff928a80c1f6098a5eb23b4fbd83640",
+          "md5": "12afeebbe829f3e664fafda705361a52"
+        }
+      ]
+    }
+  ]
+}
