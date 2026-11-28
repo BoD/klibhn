@@ -27,28 +27,30 @@ package org.jraf.hntui.util
 
 import com.jakewharton.mosaic.text.AnnotatedString
 import com.jakewharton.mosaic.text.buildAnnotatedString
+import com.jakewharton.mosaic.text.withStyle
 
 fun String.abbreviate(maxLength: Int): String {
-  return if (length <= maxLength) {
-    this
-  } else {
-    val abbreviated = take(maxLength - 1)
-    val spacesSuffix = abbreviated.takeLastWhile { it.isWhitespace() }
-    abbreviated.trim() + "…" + spacesSuffix
-  }
+  if (length <= maxLength) return this
+  if (maxLength == 1) return "…"
+  if (maxLength <= 0) return ""
+  val abbreviated = take(maxLength - 1)
+  val spacesSuffix = abbreviated.takeLastWhile { it.isWhitespace() }
+  return abbreviated.trimEnd() + "…" + spacesSuffix
 }
 
 fun AnnotatedString.abbreviate(maxLength: Int): AnnotatedString {
-  return if (length <= maxLength) {
-    this
-  } else {
-    buildAnnotatedString {
-      val abbreviated = take(maxLength - 1)
-      val spacesSuffix = abbreviated.takeLastWhile { it.isWhitespace() }
-      append(abbreviated.trim())
+  if (length <= maxLength) return this
+  if (maxLength == 1) return buildAnnotatedString { append("…") }
+  if (maxLength <= 0) return buildAnnotatedString {}
+  return buildAnnotatedString {
+    val abbreviated = take(maxLength - 1)
+    val spacesSuffix = abbreviated.takeLastWhile { it.isWhitespace() }
+    val trimmedAbbreviated = abbreviated.trimEnd() as AnnotatedString
+    append(trimmedAbbreviated)
+    withStyle(trimmedAbbreviated.spanStyles.last().item) {
       append("…")
-      append(spacesSuffix)
     }
+    append(spacesSuffix)
   }
 }
 

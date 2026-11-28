@@ -48,10 +48,12 @@ import org.jraf.hntui.ui.components.Loading
 import org.jraf.hntui.ui.components.StatusBar
 import org.jraf.hntui.ui.story.list.StoryListViewModel.UiState
 import org.jraf.hntui.ui.theme.Colors
+import org.jraf.hntui.util.Dimensions
 import org.jraf.hntui.util.Keyboard
 import org.jraf.hntui.util.WithConstraints
 import org.jraf.hntui.util.abbreviate
 import org.jraf.hntui.util.formattedRelative
+import org.jraf.hntui.util.htmlToText
 import org.jraf.klibhn.model.Story
 
 @Composable
@@ -71,7 +73,7 @@ fun StoryListScreen(
       val availableHeight = constraints.maxHeight
       val availableWidth = constraints.maxWidth
       LaunchedEffect(availableHeight) {
-        viewModel.setScreenHeight(availableHeight)
+        viewModel.setScreenDimensions(Dimensions(availableWidth, availableHeight))
       }
 
       val uiState by viewModel.uiState.collectAsState()
@@ -133,7 +135,7 @@ private fun StoryList(
           }
 
           Keyboard.F5, Keyboard.R -> {
-            viewModel.reload()
+//            viewModel.reload()
           }
 
           else -> return@onKeyEvent false
@@ -144,11 +146,11 @@ private fun StoryList(
     for (story in content.stories.drop(content.scroll).take(availableHeight)) {
       val url = story.urlAbbreviated ?: ""
       val creationDate = story.creationDate.formattedRelative()
-      val title = story.title.abbreviate(availableWidth - creationDate.length - 1 - url.length - 1)
+      val title = story.title.htmlToText().abbreviate(availableWidth - 1 - creationDate.length - 1 - url.length)
       val isFocused = content.focusedIndex == story.index
       val isUnread = !story.isViewed
       Text(
-        value = buildAnnotatedString {
+        buildAnnotatedString {
           withStyle(
             SpanStyle(
               textStyle = if (isUnread) {
@@ -191,7 +193,7 @@ private fun StoryList(
               }
             }
           }
-        },
+        }.abbreviate(availableWidth),
       )
     }
   }

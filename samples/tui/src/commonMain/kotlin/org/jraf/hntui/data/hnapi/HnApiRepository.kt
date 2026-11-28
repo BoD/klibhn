@@ -39,15 +39,15 @@ class HnApiRepository {
     )
   }
 
-  suspend fun getBestStoryIds(): Result<List<Story.Id>> {
-    return hnClient.getBestStoryIds()
-  }
-
-  suspend fun getStoryOverviews(storyIdsToLoad: List<Story.Id>): Result<List<Story.Overview>> {
-    return hnClient.getStoryOverviews(storyIdsToLoad)
+  suspend fun getBestStories(page: Int): Result<List<Story.Overview>> {
+    return hnClient.getBestStories(page)
   }
 
   suspend fun getStoryWithComments(storyId: Story.Id): Result<Story.WithComments> {
     return hnClient.getStoryWithComments(storyId)
+  }
+
+  companion object {
+    const val PAGE_SIZE = HnClient.PAGE_SIZE
   }
 }

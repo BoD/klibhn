@@ -42,8 +42,8 @@ internal class HnService(
   private val storyListParser by lazy { HnStoryListHtmlParser() }
   private val storyWithCommentsParser by lazy { HnStoryWithCommentsHtmlParser() }
 
-  suspend fun getBestStories(): List<Story.Overview> {
-    val htmlStr: String = httpClient.get("$BASE_URL/best").body()
+  suspend fun getBestStories(page: Int): List<Story.Overview> {
+    val htmlStr: String = httpClient.get("$BASE_URL/best?p=$page").body()
     return storyListParser.parseStoryList(htmlStr)
   }
 

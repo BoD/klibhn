@@ -86,8 +86,11 @@ internal class HnClientImpl(
     }
   }
 
-  override suspend fun getBestStories(): Result<List<Story.Overview>> = runCatching {
-    service.getBestStories()
+  override suspend fun getBestStories(page: Int): Result<List<Story.Overview>> {
+    require(page >= 1) { "Page must be >= 1" }
+    return runCatching {
+      service.getBestStories(page)
+    }
   }
 
   override suspend fun getStoryWithComments(id: Story.Id): Result<Story.WithComments> = runCatching {

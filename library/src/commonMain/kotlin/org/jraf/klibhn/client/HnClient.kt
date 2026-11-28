@@ -55,9 +55,16 @@ interface HnClient : AutoCloseable {
     }
   }
 
-  suspend fun getBestStories(): Result<List<Story.Overview>>
+  /**
+   * Note: this normally returns [PAGE_SIZE] elements, but can return fewer.
+   */
+  suspend fun getBestStories(page: Int = 1): Result<List<Story.Overview>>
 
   suspend fun getStoryWithComments(id: Story.Id): Result<Story.WithComments>
+
+  companion object {
+    const val PAGE_SIZE = 30
+  }
 }
 
 fun HnClient(

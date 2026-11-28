@@ -32,12 +32,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.jraf.hntui.data.hnapi.HnApiRepository
 import org.jraf.hntui.data.storage.db.StorageRepository
-import org.jraf.hntui.util.Signal
+import org.jraf.hntui.util.Dimensions
 import org.jraf.hntui.util.TuiViewModel
 import org.jraf.klibhn.model.Story
 import kotlin.time.Duration.Companion.seconds
@@ -68,43 +69,61 @@ class StoryListViewModel(
     val isViewed: Boolean,
   )
 
-  private var screenHeight = 0
-  private val requestedStoryCount = MutableStateFlow<Int?>(null)
+  private val screenDimensions = MutableStateFlow<Dimensions?>(null)
+  private val requestedStoryCount = MutableStateFlow(0)
   private val focusedIndex = MutableStateFlow(0)
   private val scroll = MutableStateFlow(0)
-
-  private val reloadSignal = Signal()
-
-  private val storyIds: Flow<Result<List<Story.Id>>> = reloadSignal.map {
-    hnApiRepository.getBestStoryIds()
-  }
-
-  private var storyOverViews = emptyList<Story>()
+  private val storyOverviews = MutableStateFlow<Result<List<Story.Overview>>>(Result.success(emptyList()))
 
   private val viewedStoryIds: Flow<Set<Story.Id>> = storageRepository.getViewedStoryIds()
 
+  init {
+    viewModelScope.launch {
+      screenDimensions.filterNotNull()
+        .collect { dimensions ->
+          val newRequestedStoryCount = (dimensions.height * 1.5).toInt()
+          if (requestedStoryCount.value < newRequestedStoryCount) {
+            requestedStoryCount.value = newRequestedStoryCount
+          }
+
+          if (focusedIndex.value < scroll.value) {
+            scroll.value = focusedIndex.value
+          } else if (focusedIndex.value >= scroll.value + dimensions.height) {
+            scroll.value = focusedIndex.value - dimensions.height + 1
+          }
+        }
+    }
+
+    viewModelScope.launch {
+      requestedStoryCount.collect { requestedStoryCount ->
+        val currentStoryCount = storyOverviews.value.getOrElse { emptyList() }.size
+        var page = (currentStoryCount / HnApiRepository.PAGE_SIZE)
+        while (true) {
+          val currentStoryCount = storyOverviews.value.getOrElse { emptyList() }.size
+          if (currentStoryCount < requestedStoryCount) {
+            page++
+            val result = hnApiRepository.getBestStories(page)
+            storyOverviews.value = result.map { newStories ->
+              val combinedStories = storyOverviews.value.getOrElse { emptyList() } + newStories
+              combinedStories.distinctBy { it.id }
+            }
+          } else {
+            break
+          }
+        }
+      }
+    }
+  }
+
   val uiState: StateFlow<UiState> = combine(
-    storyIds,
-    requestedStoryCount,
+    storyOverviews.filter { it.getOrDefault(emptyList()).isNotEmpty() },
     focusedIndex,
     scroll,
     viewedStoryIds,
-  ) { storyIds, requestedStoryCount, focusedIndex, scroll, viewedStoryIds ->
-    if (requestedStoryCount == null) {
-      return@combine UiState.Loading
-    }
-    val storyIds = storyIds.getOrElse {
+  ) { storyOverviews, focusedIndex, scroll, viewedStoryIds ->
+    val uiStories = storyOverviews.getOrElse {
       return@combine UiState.Error(it)
-    }
-    val storyIdsToLoad = storyIds.take(requestedStoryCount).drop(storyOverViews.size)
-    if (storyIdsToLoad.isNotEmpty()) {
-      val storyOverviewsPage = hnApiRepository.getStoryOverviews(storyIdsToLoad).getOrElse {
-        return@combine UiState.Error(it)
-      }
-      this.storyOverViews += storyOverviewsPage
-    }
-
-    val uiStories = this.storyOverViews.mapIndexed { index, overview ->
+    }.mapIndexed { index, overview ->
       UiStoryOverview(
         id = overview.id,
         index = index,
@@ -121,33 +140,18 @@ class StoryListViewModel(
     initialValue = UiState.Loading,
   )
 
-  fun setScreenHeight(screenHeight: Int) {
-    if (screenHeight == this.screenHeight) return
-    this.screenHeight = screenHeight
-    requestStoryCount(screenHeight)
-    if (focusedIndex.value < scroll.value) {
-      scroll.value = focusedIndex.value
-    } else if (focusedIndex.value >= scroll.value + screenHeight) {
-      scroll.value = focusedIndex.value - screenHeight + 1
-    }
-  }
-
-  private fun requestStoryCount(requestedStoryCount: Int) {
-    // No need to reload stories if the requested count gets smaller than what we currently have
-    // TODO: we could be smarter and only fetch/append the stories needed due to the new count
-    if (requestedStoryCount > (this.requestedStoryCount.value ?: 0)) {
-      // Actually request 1.5x more than hinted
-      this.requestedStoryCount.value = (requestedStoryCount * 1.5).toInt()
-    }
+  fun setScreenDimensions(dimensions: Dimensions) {
+    screenDimensions.value = dimensions
   }
 
   fun onUpKeyPressed() {
     if (uiState.value !is UiState.Content) return
+    val height = screenDimensions.value?.height ?: return
     val newFocusedIndex = focusedIndex.value - 1
     if (newFocusedIndex < 0) return
     focusedIndex.value = newFocusedIndex
 
-    val additionalMargin = (screenHeight * SCROLL_ADDITIONAL_MARGIN_FACTOR).toInt()
+    val additionalMargin = (height * SCROLL_ADDITIONAL_MARGIN_FACTOR).toInt()
     if (newFocusedIndex - scroll.value < additionalMargin) {
       scroll.value = (scroll.value - 1).coerceAtLeast(0)
     }
@@ -156,18 +160,24 @@ class StoryListViewModel(
   fun onDownKeyPressed() {
     val uiState = uiState.value
     if (uiState !is UiState.Content) return
+    val height = screenDimensions.value?.height ?: return
+    val storyCount = uiState.stories.size
     val newFocusIndex = focusedIndex.value + 1
-    if (newFocusIndex > uiState.stories.size - 1) return
+    if (newFocusIndex > storyCount - 1) {
+      return
+    }
 
-    val additionalMargin = (screenHeight * SCROLL_ADDITIONAL_MARGIN_FACTOR).toInt()
-    if (newFocusIndex >= (requestedStoryCount.value ?: 0) - additionalMargin) {
-      requestStoryCount((requestedStoryCount.value ?: 0) + screenHeight)
+    val additionalMargin = (height * SCROLL_ADDITIONAL_MARGIN_FACTOR).toInt()
+
+    if (newFocusIndex >= storyCount - additionalMargin) {
+      requestedStoryCount.value = storyCount + height
     }
     focusedIndex.value = newFocusIndex
 
-    if (newFocusIndex >= scroll.value + screenHeight - additionalMargin) {
-      scroll.value = (scroll.value + 1).coerceAtMost(uiState.stories.size - screenHeight)
+    if (newFocusIndex >= scroll.value + height - additionalMargin) {
+      scroll.value = (scroll.value + 1).coerceAtMost(uiState.stories.size - height)
     }
+
   }
 
   fun markStoryAsViewed(storyId: Story.Id) {
@@ -176,10 +186,10 @@ class StoryListViewModel(
     }
   }
 
-  fun reload() {
-    scroll.value = 0
-    reloadSignal()
-  }
+//  fun reload() {
+//    scroll.value = 0
+//    reloadSignal()
+//  }
 }
 
 private fun String.shortenedUrl(): String {
