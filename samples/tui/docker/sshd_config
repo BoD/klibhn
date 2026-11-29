@@ -1,0 +1,15 @@
+Port 2222
+HostKey /var/lib/ssh-host-keys/ssh_host_ed25519_key
+AllowUsers hn
+UsePAM no
+PasswordAuthentication yes
+PermitEmptyPasswords yes
+AuthenticationMethods none
+DisableForwarding yes
+PermitTTY yes
+PermitUserRC no
+PrintMotd no
+PrintLastLog no
+# Mosaic loads its native terminal library from the JVM classpath.
+SetEnv LANG=C.UTF-8 TUI_OPTS=--enable-native-access=ALL-UNNAMED
+ForceCommand echo 'Loading...'; exec /opt/hn/tui-jvm/bin/tui

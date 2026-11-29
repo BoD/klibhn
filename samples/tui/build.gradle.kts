@@ -11,7 +11,7 @@ plugins {
 kotlin {
   jvm {
     compilerOptions {
-      jvmTarget.set(JvmTarget.JVM_17)
+      jvmTarget.set(JvmTarget.JVM_25)
     }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
@@ -83,4 +83,42 @@ sqldelight {
   }
 }
 
+val dockerImage = providers.environmentVariable("dockerImage")
+val dockerPlatform = providers.environmentVariable("dockerPlatform")
+val dockerContext = layout.buildDirectory.dir("dockerContext")
+
+val dockerPrepareContext = tasks.register<Sync>("dockerPrepareContext") {
+  dependsOn("installJvmDist")
+  from("docker")
+  from(layout.buildDirectory.dir("install/tui-jvm")) {
+    into("tui-jvm")
+  }
+  into(dockerContext)
+}
+
+val dockerBuildImage = tasks.register<Exec>("dockerBuildImage") {
+  group = "docker"
+  description = "Builds the SSH TUI image. Override the tag with the `dockerImage` environment variable."
+  dependsOn(dockerPrepareContext)
+
+  val dockerfile = layout.projectDirectory.file("Dockerfile")
+  commandLine(
+    "docker", "build", "--pull",
+    "--file", dockerfile.asFile.absolutePath,
+    "--tag", dockerImage.getOrElse("bodlulu/hn-tui"),
+    "--platform", dockerPlatform.getOrElse("linux/x86_64"),
+  )
+  args(dockerContext.get().asFile.absolutePath)
+}
+
+tasks.register<Exec>("dockerPushImage") {
+  group = "docker"
+  description = "Builds and pushes the image specified by the `dockerImage` environment variable."
+  dependsOn(dockerBuildImage)
+
+  val image = dockerImage.getOrElse("bodlulu/hn-tui")
+  commandLine("docker", "image", "push", image)
+}
+
 // `./gradlew generateCommonMainHnDatabaseSchema` to generate the database schema (results in `src/commonMain/sqldelight/databases/hn`)
+// `./gradlew dockerPushImage` to build and push the docker image (override the tag with the `dockerImage` environment variable)

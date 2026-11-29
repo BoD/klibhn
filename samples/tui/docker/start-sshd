@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+install -d -m 0755 /run/sshd
+install -d -m 0700 /var/lib/ssh-host-keys
+install -d -m 0700 -o hn -g hn /home/hn/.hn
+host_key=/var/lib/ssh-host-keys/ssh_host_ed25519_key
+if [ ! -f "$host_key" ]; then
+    ssh-keygen -q -t ed25519 -N '' -f "$host_key"
+fi
+
+exec /usr/sbin/sshd -D -e -f /etc/ssh/sshd_config_hn
