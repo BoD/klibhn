@@ -103,7 +103,7 @@ fun StoryListScreen(
       }
     }
 
-    StatusBar("[↑/↓] Navigate  [Enter] Open  [q/Esc] Quit")
+    StatusBar("[↑/↓] Navigate  [Enter] Open  [r/F5] Reload  [q/Esc] Quit")
   }
 }
 
@@ -135,7 +135,7 @@ private fun StoryList(
           }
 
           Keyboard.F5, Keyboard.R -> {
-//            viewModel.reload()
+            viewModel.reload()
           }
 
           else -> return@onKeyEvent false

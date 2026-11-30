@@ -186,10 +186,12 @@ class StoryListViewModel(
     }
   }
 
-//  fun reload() {
-//    scroll.value = 0
-//    reloadSignal()
-//  }
+  fun reload() {
+    scroll.value = 0
+    focusedIndex.value = 0
+    storyOverviews.value = Result.success(emptyList())
+    requestedStoryCount.value = screenDimensions.value?.height ?: 0
+  }
 }
 
 private fun String.shortenedUrl(): String {
