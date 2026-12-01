@@ -29,6 +29,7 @@ package org.jraf.hntui.ui.story.list
 
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -155,12 +156,13 @@ class StoryListViewModel(
         while (true) {
           val currentStoryCount = storyOverviews.value.getOrElse { emptyList() }.size
           if (currentStoryCount < requestedStoryCount) {
+            delay(1.seconds)
             val newStoriesResult = hnApiRepository.getStories(nextPage)
             storyOverviews.value = newStoriesResult.map { newStories ->
               nextPage = newStories.nextPage
               val combinedStories = storyOverviews.value.getOrElse { emptyList() } + newStories.stories
               combinedStories.distinctBy { it.id }
-            }
+            }.onFailure { break }
           } else {
             break
           }
