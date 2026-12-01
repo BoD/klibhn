@@ -36,6 +36,8 @@ import io.ktor.http.URLBuilder
 import org.jraf.klibhn.client.HnClient
 import org.jraf.klibhn.client.HnClient.Configuration
 import org.jraf.klibhn.client.HnClient.Configuration.Http.LoggingLevel
+import org.jraf.klibhn.client.HnClient.SortBy
+import org.jraf.klibhn.client.HnClient.StoriesResult
 import org.jraf.klibhn.model.Story
 import org.jraf.klibnanolog.logd
 
@@ -86,10 +88,9 @@ internal class HnClientImpl(
     }
   }
 
-  override suspend fun getBestStories(page: Int): Result<List<Story.Overview>> {
-    require(page >= 1) { "Page must be >= 1" }
+  override suspend fun <T : SortBy> getStories(sortBy: T): Result<StoriesResult<T>> {
     return runCatching {
-      service.getBestStories(page)
+      service.getStories(sortBy)
     }
   }
 

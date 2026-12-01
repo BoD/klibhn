@@ -27,6 +27,9 @@
 
 package org.jraf.klibhn.internal.client.html
 
+import io.ktor.http.parseQueryString
+import org.jraf.klibhn.client.HnClient.SortBy
+import org.jraf.klibhn.client.HnClient.StoriesResult
 import org.jraf.klibhn.internal.model.StoryImpl
 import org.jraf.klibhn.model.Story
 import org.jraf.klibregexdsl.Characters
@@ -93,8 +96,10 @@ internal class HnStoryListHtmlParser {
     Characters("&nbsp;comment"),
   ).toRegex()
 
-  fun parseStoryList(htmlStr: String): List<Story.Overview> {
-    return storyIdRegex.findAll(htmlStr).mapNotNull { storyMatch ->
+  private val moreLinkRegex = Regex("""<a\s+href=['"]([^'"]+)['"]\s+class=['"]morelink['"]""")
+
+  fun <T : SortBy> parseStoryList(htmlStr: String, sortBy: T): StoriesResult<T> {
+    val stories = storyIdRegex.findAll(htmlStr).mapNotNull { storyMatch ->
       val rowStart = storyMatch.range.last + 1
       val rowEnd = htmlStr.indexOf("</tr>", rowStart)
       if (rowEnd == -1) return@mapNotNull null
@@ -120,5 +125,28 @@ internal class HnStoryListHtmlParser {
         commentCount = commentCountRegex.find(subtext)?.groupValues?.get(1)?.toInt() ?: 0,
       )
     }.toList()
+    return StoriesResult(stories, parseNextPage(htmlStr, sortBy))
+  }
+
+  private fun <T : SortBy> parseNextPage(htmlStr: String, sortBy: T): T {
+    val href = checkNotNull(moreLinkRegex.find(htmlStr)?.groupValues?.get(1)) { "Missing story pagination link" }
+    val path = href.substringBefore('?').removePrefix("/")
+    val parameters = parseQueryString(href.substringAfter('?', "").replace("&amp;", "&"))
+    val nextPage = when (sortBy) {
+      is SortBy.Best -> {
+        check(path == "best") { "Expected a best stories pagination link" }
+        val page = checkNotNull(parameters["p"]?.toIntOrNull()) { "Invalid next best stories page" }
+        sortBy.copy(page = page)
+      }
+
+      is SortBy.New -> {
+        check(path == "newest") { "Expected a newest stories pagination link" }
+        val next = checkNotNull(parameters["next"]?.toIntOrNull()) { "Invalid next story ID" }
+        sortBy.copy(next = next)
+      }
+    }
+    // Both branches copy the same final SortBy subtype supplied by the caller.
+    @Suppress("UNCHECKED_CAST")
+    return nextPage as T
   }
 }

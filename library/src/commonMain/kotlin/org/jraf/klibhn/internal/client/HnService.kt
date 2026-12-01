@@ -28,6 +28,9 @@ package org.jraf.klibhn.internal.client
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import org.jraf.klibhn.client.HnClient.SortBy
+import org.jraf.klibhn.client.HnClient.StoriesResult
 import org.jraf.klibhn.internal.client.html.HnStoryListHtmlParser
 import org.jraf.klibhn.internal.client.html.HnStoryWithCommentsHtmlParser
 import org.jraf.klibhn.model.Story
@@ -42,9 +45,18 @@ internal class HnService(
   private val storyListParser by lazy { HnStoryListHtmlParser() }
   private val storyWithCommentsParser by lazy { HnStoryWithCommentsHtmlParser() }
 
-  suspend fun getBestStories(page: Int): List<Story.Overview> {
-    val htmlStr: String = httpClient.get("$BASE_URL/best?p=$page").body()
-    return storyListParser.parseStoryList(htmlStr)
+  suspend fun <T : SortBy> getStories(sortBy: T): StoriesResult<T> {
+    val response = when (sortBy) {
+      is SortBy.New -> httpClient.get("$BASE_URL/newest") {
+        parameter("next", sortBy.next)
+      }
+
+      is SortBy.Best -> httpClient.get("$BASE_URL/best") {
+        parameter("p", sortBy.page)
+        parameter("h", sortBy.spanHours)
+      }
+    }
+    return storyListParser.parseStoryList(response.body(), sortBy)
   }
 
   suspend fun getStoryWithComments(id: Long): Story.WithComments {

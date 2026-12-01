@@ -25,6 +25,8 @@
 
 package org.jraf.klibhn.client
 
+import org.jraf.klibhn.client.HnClient.SortBy
+import org.jraf.klibhn.client.HnClient.StoriesResult
 import org.jraf.klibhn.internal.client.HnClientImpl
 import org.jraf.klibhn.model.Story
 
@@ -55,19 +57,39 @@ interface HnClient : AutoCloseable {
     }
   }
 
-  /**
-   * Note: this normally returns [PAGE_SIZE] elements, but can return fewer.
-   */
-  suspend fun getBestStories(page: Int = 1): Result<List<Story.Overview>>
+  sealed interface SortBy {
+    data class New(
+      val next: Int?,
+    ) : SortBy
+
+    data class Best(
+      val page: Int,
+      val spanHours: Int,
+    ) : SortBy {
+      init {
+        require(page > 0) { "page must be > 0" }
+        require(spanHours > 0) { "spanHours must be > 0" }
+      }
+    }
+  }
+
+  data class StoriesResult<T : SortBy>(
+    val stories: List<Story.Overview>,
+    val nextPage: T,
+  )
+
+  suspend fun <T : SortBy> getStories(sortBy: T): Result<StoriesResult<T>>
 
   suspend fun getStoryWithComments(id: Story.Id): Result<Story.WithComments>
-
-  companion object {
-    const val PAGE_SIZE = 30
-  }
 }
 
 fun HnClient(
   configuration: HnClient.Configuration = HnClient.Configuration(),
 ): HnClient = HnClientImpl(configuration)
 
+suspend fun HnClient.getStories(): Result<StoriesResult<SortBy.Best>> = getStories(
+  sortBy = SortBy.Best(
+    page = 1,
+    spanHours = 48,
+  ),
+)

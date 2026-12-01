@@ -23,23 +23,28 @@
  * limitations under the License.
  */
 
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package org.jraf.hntui.ui.story.list
 
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.jraf.hntui.data.hnapi.HnApiRepository
 import org.jraf.hntui.data.storage.db.StorageRepository
 import org.jraf.hntui.util.Dimensions
+import org.jraf.hntui.util.Signal
 import org.jraf.hntui.util.TuiViewModel
+import org.jraf.klibhn.client.HnClient
 import org.jraf.klibhn.model.Story
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -50,10 +55,48 @@ class StoryListViewModel(
   private val hnApiRepository: HnApiRepository,
   private val storageRepository: StorageRepository,
 ) : TuiViewModel() {
+  enum class SortBy(
+    val hnClientSortBy: HnClient.SortBy,
+  ) {
+    Best120(
+      HnClient.SortBy.Best(
+        page = 1,
+        spanHours = 120,
+      ),
+    ),
+    Best48(
+      HnClient.SortBy.Best(
+        page = 1,
+        spanHours = 48,
+      ),
+    ),
+    Best24(
+      HnClient.SortBy.Best(
+        page = 1,
+        spanHours = 24,
+      ),
+    ),
+    New(
+      HnClient.SortBy.New(
+        next = null,
+      ),
+    )
+  }
+
   sealed interface UiState {
-    object Loading : UiState
-    data class Error(val throwable: Throwable) : UiState
+    val sortBy: SortBy
+
+    data class Loading(
+      override val sortBy: SortBy,
+    ) : UiState
+
+    data class Error(
+      override val sortBy: SortBy,
+      val throwable: Throwable,
+    ) : UiState
+
     data class Content(
+      override val sortBy: SortBy,
       val stories: List<UiStoryOverview>,
       val focusedIndex: Int,
       val scroll: Int,
@@ -70,12 +113,17 @@ class StoryListViewModel(
   )
 
   private val screenDimensions = MutableStateFlow<Dimensions?>(null)
+  private val sortBy = MutableStateFlow(SortBy.New)
   private val requestedStoryCount = MutableStateFlow(0)
   private val focusedIndex = MutableStateFlow(0)
   private val scroll = MutableStateFlow(0)
   private val storyOverviews = MutableStateFlow<Result<List<Story.Overview>>>(Result.success(emptyList()))
 
   private val viewedStoryIds: Flow<Set<Story.Id>> = storageRepository.getViewedStoryIds()
+
+  private val reloadSignal = Signal()
+
+  private var nextPage: HnClient.SortBy = sortBy.value.hnClientSortBy
 
   init {
     viewModelScope.launch {
@@ -95,16 +143,14 @@ class StoryListViewModel(
     }
 
     viewModelScope.launch {
-      requestedStoryCount.collect { requestedStoryCount ->
-        val currentStoryCount = storyOverviews.value.getOrElse { emptyList() }.size
-        var page = (currentStoryCount / HnApiRepository.PAGE_SIZE)
+      reloadSignal.flatMapLatest { requestedStoryCount }.collect { requestedStoryCount ->
         while (true) {
           val currentStoryCount = storyOverviews.value.getOrElse { emptyList() }.size
           if (currentStoryCount < requestedStoryCount) {
-            page++
-            val result = hnApiRepository.getBestStories(page)
-            storyOverviews.value = result.map { newStories ->
-              val combinedStories = storyOverviews.value.getOrElse { emptyList() } + newStories
+            val newStoriesResult = hnApiRepository.getStories(nextPage)
+            storyOverviews.value = newStoriesResult.map { newStories ->
+              nextPage = newStories.nextPage
+              val combinedStories = storyOverviews.value.getOrElse { emptyList() } + newStories.stories
               combinedStories.distinctBy { it.id }
             }
           } else {
@@ -116,14 +162,19 @@ class StoryListViewModel(
   }
 
   val uiState: StateFlow<UiState> = combine(
-    storyOverviews.filter { it.getOrDefault(emptyList()).isNotEmpty() },
+    sortBy,
+    storyOverviews,
     focusedIndex,
     scroll,
     viewedStoryIds,
-  ) { storyOverviews, focusedIndex, scroll, viewedStoryIds ->
-    val uiStories = storyOverviews.getOrElse {
-      return@combine UiState.Error(it)
-    }.mapIndexed { index, overview ->
+  ) { sortBy, storyOverviews, focusedIndex, scroll, viewedStoryIds ->
+    val stories = storyOverviews.getOrElse {
+      return@combine UiState.Error(sortBy, it)
+    }
+    if (stories.isEmpty()) {
+      return@combine UiState.Loading(sortBy)
+    }
+    val uiStories = stories.mapIndexed { index, overview ->
       UiStoryOverview(
         id = overview.id,
         index = index,
@@ -133,11 +184,11 @@ class StoryListViewModel(
         isViewed = overview.id in viewedStoryIds,
       )
     }
-    UiState.Content(uiStories, focusedIndex, scroll)
+    UiState.Content(sortBy, uiStories, focusedIndex, scroll)
   }.stateIn(
     scope = viewModelScope,
     started = SharingStarted.WhileSubscribed(5.seconds),
-    initialValue = UiState.Loading,
+    initialValue = UiState.Loading(sortBy.value),
   )
 
   fun setScreenDimensions(dimensions: Dimensions) {
@@ -186,11 +237,22 @@ class StoryListViewModel(
     }
   }
 
+  fun cycleSortBy() {
+    setSortBy(SortBy.entries[(sortBy.value.ordinal + 1) % SortBy.entries.size])
+  }
+
+  private fun setSortBy(sortBy: SortBy) {
+    this.sortBy.value = sortBy
+    reload()
+  }
+
   fun reload() {
+    nextPage = sortBy.value.hnClientSortBy
     scroll.value = 0
     focusedIndex.value = 0
     storyOverviews.value = Result.success(emptyList())
-    requestedStoryCount.value = screenDimensions.value?.height ?: 0
+    requestedStoryCount.value = ((screenDimensions.value?.height ?: 0) * 1.5).toInt()
+    reloadSignal()
   }
 }
 

@@ -31,17 +31,28 @@ import io.ktor.utils.io.readText
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import org.jraf.klibhn.client.HnClient.SortBy
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.ExperimentalTime
 
 class HtmlParsersTest {
+  private fun readFixture(fileName: String): String {
+    return SystemFileSystem.source(Path("../etc/fixtures/$fileName")).buffered().use { it.readText() }
+  }
+
   @Test
   fun parseBestStoriesInPageOrder() {
-    val stories = HnStoryListHtmlParser().parseStoryList(readBestStoriesFixture("stories-best.html"))
+    val (stories, nextPage) = HnStoryListHtmlParser().parseStoryList(
+      readFixture("stories-best.html"),
+      SortBy.Best(page = 1, spanHours = 72),
+    )
+    assertEquals(2, nextPage.page)
+    assertEquals(72, nextPage.spanHours)
     assertEquals(30, stories.size)
     assertEquals(listOf(50660180L, 50655664L, 50647673L), stories.take(3).map { it.id.id })
     assertEquals(50655868L, stories.last().id.id)
@@ -56,8 +67,31 @@ class HtmlParsersTest {
   }
 
   @Test
+  fun parseNewStoriesInPageOrder() {
+    val (stories, nextPage) = HnStoryListHtmlParser().parseStoryList(readFixture("stories-new.html"), SortBy.New(next = null))
+    assertEquals(50714029, nextPage.next)
+    assertEquals(30, stories.size)
+    assertEquals(listOf(50714360L, 50714359L, 50714350L), stories.take(3).map { it.id.id })
+    assertEquals(50714035L, stories.last().id.id)
+  }
+
+  @Test
+  fun parseBestStoriesNextPageWithTimeSpan() {
+    val html = readFixture("stories-best.html").replace("best?p=2' class='morelink'", "best?h=48&amp;p=3' class='morelink'")
+    val result = HnStoryListHtmlParser().parseStoryList(html, SortBy.Best(page = 2, spanHours = 48))
+    assertEquals(SortBy.Best(page = 3, spanHours = 48), result.nextPage)
+  }
+
+  @Test
+  fun rejectStoryListWithoutPaginationLink() {
+    val html = readFixture("stories-best.html").replace("class='morelink'", "")
+    assertFailsWith<IllegalStateException> { HnStoryListHtmlParser().parseStoryList(html, SortBy.Best(page = 1, spanHours = 48)) }
+  }
+
+  @Test
   fun parseListedStoryWithoutExternalUrl() {
-    val story = HnStoryListHtmlParser().parseStoryList(readBestStoriesFixture("stories-best.html"))[1]
+    val result = HnStoryListHtmlParser().parseStoryList(readFixture("stories-best.html"), SortBy.Best(page = 1, spanHours = 48))
+    val story = result.stories[1]
     assertEquals("Tell HN: Happy Thanksgiving", story.title)
     assertEquals("ericmay", story.author)
     assertEquals(157, story.commentCount)
@@ -66,24 +100,20 @@ class HtmlParsersTest {
 
   @Test
   fun parseListedStoriesWithOneOrNoComments() {
-    val html = readBestStoriesFixture("stories-best.html")
+    val html = readFixture("stories-best.html")
       .replace("1048 points", "1 point")
       .replace("494&nbsp;comments", "1&nbsp;comment")
       .replace("157&nbsp;comments", "discuss")
-    val stories = HnStoryListHtmlParser().parseStoryList(html)
+    val stories = HnStoryListHtmlParser().parseStoryList(html, SortBy.Best(page = 1, spanHours = 48)).stories
     assertEquals(1, stories[0].score)
     assertEquals(1, stories[0].commentCount)
     assertEquals(0, stories[1].commentCount)
     assertEquals(543, stories[2].commentCount)
   }
 
-  private fun readBestStoriesFixture(fileName: String): String {
-    return SystemFileSystem.source(Path("../etc/fixtures/$fileName")).buffered().use { it.readText() }
-  }
-
   @Test
   fun parseStoryWithText() {
-    val html = readBestStoriesFixture("story-with-text.html")
+    val html = readFixture("story-with-text.html")
     val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     assertEquals(50319510, storyWithComments.id.id)
     assertEquals("2026-10-31T19:56:53Z", storyWithComments.creationDate.toString())
@@ -121,21 +151,21 @@ class HtmlParsersTest {
 
   @Test
   fun parseStoryWithoutText() {
-    val html = readBestStoriesFixture("story-without-text.html")
+    val html = readFixture("story-without-text.html")
     val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     assertNull(storyWithComments.text)
   }
 
   @Test
   fun parseStoryWithoutUrl() {
-    val html = readBestStoriesFixture("story-without-url.html")
+    val html = readFixture("story-without-url.html")
     val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     assertNull(storyWithComments.url)
   }
 
   @Test
   fun parseStoryWithoutText2() {
-    val html = readBestStoriesFixture("story-without-text-2.html")
+    val html = readFixture("story-without-text-2.html")
     val storyWithComments = HnStoryWithCommentsHtmlParser().parseStoryWithComments(html)
     val comment0 = storyWithComments.comments[0]
     assertTrue(comment0.text.startsWith("With this new Ternary Bonsai"))

@@ -7,10 +7,55 @@
 
 // Library unique name: <org.jraf.klibhn:klibhn>
 abstract interface org.jraf.klibhn.client/HnClient : kotlin/AutoCloseable { // org.jraf.klibhn.client/HnClient|null[0]
-    abstract suspend fun getBestStoryIds(): kotlin/Result<kotlin.collections/List<org.jraf.klibhn.model/Story.Id>> // org.jraf.klibhn.client/HnClient.getBestStoryIds|getBestStoryIds(){}[0]
-    abstract suspend fun getStoryOverView(org.jraf.klibhn.model/Story.Id): kotlin/Result<org.jraf.klibhn.model/Story.Overview> // org.jraf.klibhn.client/HnClient.getStoryOverView|getStoryOverView(org.jraf.klibhn.model.Story.Id){}[0]
-    abstract suspend fun getStoryOverviews(kotlin.collections/List<org.jraf.klibhn.model/Story.Id>): kotlin/Result<kotlin.collections/List<org.jraf.klibhn.model/Story.Overview>> // org.jraf.klibhn.client/HnClient.getStoryOverviews|getStoryOverviews(kotlin.collections.List<org.jraf.klibhn.model.Story.Id>){}[0]
+    abstract suspend fun <#A1: org.jraf.klibhn.client/HnClient.SortBy> getStories(#A1): kotlin/Result<org.jraf.klibhn.client/HnClient.StoriesResult<#A1>> // org.jraf.klibhn.client/HnClient.getStories|getStories(0:0){0§<org.jraf.klibhn.client.HnClient.SortBy>}[0]
     abstract suspend fun getStoryWithComments(org.jraf.klibhn.model/Story.Id): kotlin/Result<org.jraf.klibhn.model/Story.WithComments> // org.jraf.klibhn.client/HnClient.getStoryWithComments|getStoryWithComments(org.jraf.klibhn.model.Story.Id){}[0]
+
+    sealed interface SortBy { // org.jraf.klibhn.client/HnClient.SortBy|null[0]
+        final class Best : org.jraf.klibhn.client/HnClient.SortBy { // org.jraf.klibhn.client/HnClient.SortBy.Best|null[0]
+            constructor <init>(kotlin/Int, kotlin/Int) // org.jraf.klibhn.client/HnClient.SortBy.Best.<init>|<init>(kotlin.Int;kotlin.Int){}[0]
+
+            final val page // org.jraf.klibhn.client/HnClient.SortBy.Best.page|{}page[0]
+                final fun <get-page>(): kotlin/Int // org.jraf.klibhn.client/HnClient.SortBy.Best.page.<get-page>|<get-page>(){}[0]
+            final val spanHours // org.jraf.klibhn.client/HnClient.SortBy.Best.spanHours|{}spanHours[0]
+                final fun <get-spanHours>(): kotlin/Int // org.jraf.klibhn.client/HnClient.SortBy.Best.spanHours.<get-spanHours>|<get-spanHours>(){}[0]
+
+            final fun component1(): kotlin/Int // org.jraf.klibhn.client/HnClient.SortBy.Best.component1|component1(){}[0]
+            final fun component2(): kotlin/Int // org.jraf.klibhn.client/HnClient.SortBy.Best.component2|component2(){}[0]
+            final fun copy(kotlin/Int = ..., kotlin/Int = ...): org.jraf.klibhn.client/HnClient.SortBy.Best // org.jraf.klibhn.client/HnClient.SortBy.Best.copy|copy(kotlin.Int;kotlin.Int){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // org.jraf.klibhn.client/HnClient.SortBy.Best.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // org.jraf.klibhn.client/HnClient.SortBy.Best.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // org.jraf.klibhn.client/HnClient.SortBy.Best.toString|toString(){}[0]
+        }
+
+        final class New : org.jraf.klibhn.client/HnClient.SortBy { // org.jraf.klibhn.client/HnClient.SortBy.New|null[0]
+            constructor <init>(kotlin/Int?) // org.jraf.klibhn.client/HnClient.SortBy.New.<init>|<init>(kotlin.Int?){}[0]
+
+            final val next // org.jraf.klibhn.client/HnClient.SortBy.New.next|{}next[0]
+                final fun <get-next>(): kotlin/Int? // org.jraf.klibhn.client/HnClient.SortBy.New.next.<get-next>|<get-next>(){}[0]
+
+            final fun component1(): kotlin/Int? // org.jraf.klibhn.client/HnClient.SortBy.New.component1|component1(){}[0]
+            final fun copy(kotlin/Int? = ...): org.jraf.klibhn.client/HnClient.SortBy.New // org.jraf.klibhn.client/HnClient.SortBy.New.copy|copy(kotlin.Int?){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // org.jraf.klibhn.client/HnClient.SortBy.New.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // org.jraf.klibhn.client/HnClient.SortBy.New.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // org.jraf.klibhn.client/HnClient.SortBy.New.toString|toString(){}[0]
+        }
+    }
+
+    final class <#A1: org.jraf.klibhn.client/HnClient.SortBy> StoriesResult { // org.jraf.klibhn.client/HnClient.StoriesResult|null[0]
+        constructor <init>(kotlin.collections/List<org.jraf.klibhn.model/Story.Overview>, #A1) // org.jraf.klibhn.client/HnClient.StoriesResult.<init>|<init>(kotlin.collections.List<org.jraf.klibhn.model.Story.Overview>;1:0){}[0]
+
+        final val nextPage // org.jraf.klibhn.client/HnClient.StoriesResult.nextPage|{}nextPage[0]
+            final fun <get-nextPage>(): #A1 // org.jraf.klibhn.client/HnClient.StoriesResult.nextPage.<get-nextPage>|<get-nextPage>(){}[0]
+        final val stories // org.jraf.klibhn.client/HnClient.StoriesResult.stories|{}stories[0]
+            final fun <get-stories>(): kotlin.collections/List<org.jraf.klibhn.model/Story.Overview> // org.jraf.klibhn.client/HnClient.StoriesResult.stories.<get-stories>|<get-stories>(){}[0]
+
+        final fun component1(): kotlin.collections/List<org.jraf.klibhn.model/Story.Overview> // org.jraf.klibhn.client/HnClient.StoriesResult.component1|component1(){}[0]
+        final fun component2(): #A1 // org.jraf.klibhn.client/HnClient.StoriesResult.component2|component2(){}[0]
+        final fun copy(kotlin.collections/List<org.jraf.klibhn.model/Story.Overview> = ..., #A1 = ...): org.jraf.klibhn.client/HnClient.StoriesResult<#A1> // org.jraf.klibhn.client/HnClient.StoriesResult.copy|copy(kotlin.collections.List<org.jraf.klibhn.model.Story.Overview>;1:0){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // org.jraf.klibhn.client/HnClient.StoriesResult.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // org.jraf.klibhn.client/HnClient.StoriesResult.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // org.jraf.klibhn.client/HnClient.StoriesResult.toString|toString(){}[0]
+    }
 
     final class Configuration { // org.jraf.klibhn.client/HnClient.Configuration|null[0]
         constructor <init>(org.jraf.klibhn.client/HnClient.Configuration.Http = ...) // org.jraf.klibhn.client/HnClient.Configuration.<init>|<init>(org.jraf.klibhn.client.HnClient.Configuration.Http){}[0]
@@ -63,23 +108,34 @@ abstract interface org.jraf.klibhn.model/Comment { // org.jraf.klibhn.model/Comm
         abstract fun <get-creationDate>(): kotlin.time/Instant // org.jraf.klibhn.model/Comment.creationDate.<get-creationDate>|<get-creationDate>(){}[0]
     abstract val id // org.jraf.klibhn.model/Comment.id|{}id[0]
         abstract fun <get-id>(): org.jraf.klibhn.model/Comment.Id // org.jraf.klibhn.model/Comment.id.<get-id>|<get-id>(){}[0]
+    abstract val parentComment // org.jraf.klibhn.model/Comment.parentComment|{}parentComment[0]
+        abstract fun <get-parentComment>(): org.jraf.klibhn.model/Comment? // org.jraf.klibhn.model/Comment.parentComment.<get-parentComment>|<get-parentComment>(){}[0]
     abstract val text // org.jraf.klibhn.model/Comment.text|{}text[0]
         abstract fun <get-text>(): kotlin/String // org.jraf.klibhn.model/Comment.text.<get-text>|<get-text>(){}[0]
 
-    abstract interface Id // org.jraf.klibhn.model/Comment.Id|null[0]
+    final value class Id { // org.jraf.klibhn.model/Comment.Id|null[0]
+        constructor <init>(kotlin/Long) // org.jraf.klibhn.model/Comment.Id.<init>|<init>(kotlin.Long){}[0]
+
+        final val id // org.jraf.klibhn.model/Comment.Id.id|{}id[0]
+            final fun <get-id>(): kotlin/Long // org.jraf.klibhn.model/Comment.Id.id.<get-id>|<get-id>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // org.jraf.klibhn.model/Comment.Id.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // org.jraf.klibhn.model/Comment.Id.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // org.jraf.klibhn.model/Comment.Id.toString|toString(){}[0]
+    }
 }
 
 sealed interface org.jraf.klibhn.model/Story { // org.jraf.klibhn.model/Story|null[0]
     abstract val author // org.jraf.klibhn.model/Story.author|{}author[0]
         abstract fun <get-author>(): kotlin/String // org.jraf.klibhn.model/Story.author.<get-author>|<get-author>(){}[0]
+    abstract val commentCount // org.jraf.klibhn.model/Story.commentCount|{}commentCount[0]
+        abstract fun <get-commentCount>(): kotlin/Int // org.jraf.klibhn.model/Story.commentCount.<get-commentCount>|<get-commentCount>(){}[0]
     abstract val creationDate // org.jraf.klibhn.model/Story.creationDate|{}creationDate[0]
         abstract fun <get-creationDate>(): kotlin.time/Instant // org.jraf.klibhn.model/Story.creationDate.<get-creationDate>|<get-creationDate>(){}[0]
     abstract val id // org.jraf.klibhn.model/Story.id|{}id[0]
         abstract fun <get-id>(): org.jraf.klibhn.model/Story.Id // org.jraf.klibhn.model/Story.id.<get-id>|<get-id>(){}[0]
     abstract val score // org.jraf.klibhn.model/Story.score|{}score[0]
         abstract fun <get-score>(): kotlin/Int // org.jraf.klibhn.model/Story.score.<get-score>|<get-score>(){}[0]
-    abstract val text // org.jraf.klibhn.model/Story.text|{}text[0]
-        abstract fun <get-text>(): kotlin/String? // org.jraf.klibhn.model/Story.text.<get-text>|<get-text>(){}[0]
     abstract val title // org.jraf.klibhn.model/Story.title|{}title[0]
         abstract fun <get-title>(): kotlin/String // org.jraf.klibhn.model/Story.title.<get-title>|<get-title>(){}[0]
     abstract val url // org.jraf.klibhn.model/Story.url|{}url[0]
@@ -96,8 +152,6 @@ sealed interface org.jraf.klibhn.model/Story { // org.jraf.klibhn.model/Story|nu
             abstract fun <get-id>(): org.jraf.klibhn.model/Story.Id // org.jraf.klibhn.model/Story.Overview.id.<get-id>|<get-id>(){}[0]
         abstract val score // org.jraf.klibhn.model/Story.Overview.score|{}score[0]
             abstract fun <get-score>(): kotlin/Int // org.jraf.klibhn.model/Story.Overview.score.<get-score>|<get-score>(){}[0]
-        abstract val text // org.jraf.klibhn.model/Story.Overview.text|{}text[0]
-            abstract fun <get-text>(): kotlin/String? // org.jraf.klibhn.model/Story.Overview.text.<get-text>|<get-text>(){}[0]
         abstract val title // org.jraf.klibhn.model/Story.Overview.title|{}title[0]
             abstract fun <get-title>(): kotlin/String // org.jraf.klibhn.model/Story.Overview.title.<get-title>|<get-title>(){}[0]
         abstract val url // org.jraf.klibhn.model/Story.Overview.url|{}url[0]
@@ -107,6 +161,8 @@ sealed interface org.jraf.klibhn.model/Story { // org.jraf.klibhn.model/Story|nu
     abstract interface WithComments : org.jraf.klibhn.model/Story { // org.jraf.klibhn.model/Story.WithComments|null[0]
         abstract val author // org.jraf.klibhn.model/Story.WithComments.author|{}author[0]
             abstract fun <get-author>(): kotlin/String // org.jraf.klibhn.model/Story.WithComments.author.<get-author>|<get-author>(){}[0]
+        abstract val commentCount // org.jraf.klibhn.model/Story.WithComments.commentCount|{}commentCount[0]
+            abstract fun <get-commentCount>(): kotlin/Int // org.jraf.klibhn.model/Story.WithComments.commentCount.<get-commentCount>|<get-commentCount>(){}[0]
         abstract val comments // org.jraf.klibhn.model/Story.WithComments.comments|{}comments[0]
             abstract fun <get-comments>(): kotlin.collections/List<org.jraf.klibhn.model/Comment> // org.jraf.klibhn.model/Story.WithComments.comments.<get-comments>|<get-comments>(){}[0]
         abstract val creationDate // org.jraf.klibhn.model/Story.WithComments.creationDate|{}creationDate[0]
@@ -126,6 +182,9 @@ sealed interface org.jraf.klibhn.model/Story { // org.jraf.klibhn.model/Story|nu
     final value class Id { // org.jraf.klibhn.model/Story.Id|null[0]
         constructor <init>(kotlin/Long) // org.jraf.klibhn.model/Story.Id.<init>|<init>(kotlin.Long){}[0]
 
+        final val id // org.jraf.klibhn.model/Story.Id.id|{}id[0]
+            final fun <get-id>(): kotlin/Long // org.jraf.klibhn.model/Story.Id.id.<get-id>|<get-id>(){}[0]
+
         final fun equals(kotlin/Any?): kotlin/Boolean // org.jraf.klibhn.model/Story.Id.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // org.jraf.klibhn.model/Story.Id.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // org.jraf.klibhn.model/Story.Id.toString|toString(){}[0]
@@ -136,3 +195,4 @@ final val org.jraf.klibhn/VERSION // org.jraf.klibhn/VERSION|{}VERSION[0]
     final fun <get-VERSION>(): kotlin/String // org.jraf.klibhn/VERSION.<get-VERSION>|<get-VERSION>(){}[0]
 
 final fun org.jraf.klibhn.client/HnClient(org.jraf.klibhn.client/HnClient.Configuration = ...): org.jraf.klibhn.client/HnClient // org.jraf.klibhn.client/HnClient|HnClient(org.jraf.klibhn.client.HnClient.Configuration){}[0]
+final suspend fun (org.jraf.klibhn.client/HnClient).org.jraf.klibhn.client/getStories(): kotlin/Result<org.jraf.klibhn.client/HnClient.StoriesResult<org.jraf.klibhn.client/HnClient.SortBy.Best>> // org.jraf.klibhn.client/getStories|getStories@org.jraf.klibhn.client.HnClient(){}[0]

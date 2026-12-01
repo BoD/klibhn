@@ -27,6 +27,7 @@ package org.jraf.klibhn.sample.simple
 
 import org.jraf.klibhn.client.HnClient
 import org.jraf.klibhn.client.HnClient.Configuration.Http.LoggingLevel
+import org.jraf.klibhn.client.getStories
 import org.jraf.klibnanolog.logd
 
 class Simple {
@@ -42,10 +43,10 @@ class Simple {
 
   suspend fun start() {
     hnClient.use { hnClient ->
-      val bestStories = hnClient.getBestStories().getOrThrow()
-      logd(bestStories)
+      val storiesResult = hnClient.getStories().getOrThrow()
+      logd(storiesResult)
 
-      val storyWithComments = hnClient.getStoryWithComments(bestStories.first().id).getOrThrow()
+      val storyWithComments = hnClient.getStoryWithComments(storiesResult.stories.first().id).getOrThrow()
       logd(storyWithComments)
     }
   }

@@ -129,7 +129,7 @@ fun StoryDetailsScreen(
       }
     }
 
-    StatusBar("[↑/↓] Navigate  [←/→] Expand/Collapse  [Esc] Back  [q] Quit")
+    StatusBar("[↑/↓] Navigate", "[←/→] Expand/Collapse", "[Esc] Back", "[q] Quit")
   }
 }
 

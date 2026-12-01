@@ -38,7 +38,7 @@ import org.jraf.hntui.util.WithConstraints
 import org.jraf.hntui.util.abbreviate
 
 @Composable
-fun StatusBar(text: String) {
+fun StatusBar(vararg text: String) {
   WithConstraints(
     Modifier
       .fillMaxWidth()
@@ -51,11 +51,14 @@ fun StatusBar(text: String) {
             textStyle = TextStyle.Invert,
           ),
         ) {
-          append(text)
-          val padding = constraints.maxWidth - text.length
+          val firstPart = text.dropLast(1).joinToString("   ") + "   "
+          val lastPart = text.last()
+          append(firstPart)
+          val padding = constraints.maxWidth - firstPart.length - lastPart.length
           if (padding > 0) {
             append(" ".repeat(padding))
           }
+          append(lastPart)
         }
       }.abbreviate(constraints.maxWidth),
     )

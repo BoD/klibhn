@@ -69,6 +69,7 @@ fun StoryListScreen(
     )
   }
   Column(Modifier.fillMaxSize()) {
+    val uiState by viewModel.uiState.collectAsState()
     WithConstraints(Modifier.fillMaxWidth().weight(1f)) { constraints ->
       val availableHeight = constraints.maxHeight
       val availableWidth = constraints.maxWidth
@@ -76,9 +77,8 @@ fun StoryListScreen(
         viewModel.setScreenDimensions(Dimensions(availableWidth, availableHeight))
       }
 
-      val uiState by viewModel.uiState.collectAsState()
       when (val uiState = uiState) {
-        UiState.Loading -> {
+        is UiState.Loading -> {
           Loading()
         }
 
@@ -102,8 +102,13 @@ fun StoryListScreen(
         }
       }
     }
-
-    StatusBar("[↑/↓] Navigate  [Enter] Open  [r/F5] Reload  [q/Esc] Quit")
+    val sort = when (uiState.sortBy) {
+      StoryListViewModel.SortBy.Best120 -> "Best 5d"
+      StoryListViewModel.SortBy.Best48 -> "Best 2d"
+      StoryListViewModel.SortBy.Best24 -> "Best 1d"
+      StoryListViewModel.SortBy.New -> "New"
+    }
+    StatusBar("[↑/↓] Navigate", "[Enter] Open", "[r/F5] Reload", "[F6] Sort: $sort", "[q/Esc] Quit")
   }
 }
 
@@ -136,6 +141,10 @@ private fun StoryList(
 
           Keyboard.F5, Keyboard.R -> {
             viewModel.reload()
+          }
+
+          Keyboard.F6 -> {
+            viewModel.cycleSortBy()
           }
 
           else -> return@onKeyEvent false

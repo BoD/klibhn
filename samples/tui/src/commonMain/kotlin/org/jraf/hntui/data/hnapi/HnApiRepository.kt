@@ -26,6 +26,8 @@
 package org.jraf.hntui.data.hnapi
 
 import org.jraf.klibhn.client.HnClient
+import org.jraf.klibhn.client.HnClient.SortBy
+import org.jraf.klibhn.client.HnClient.StoriesResult
 import org.jraf.klibhn.model.Story
 
 class HnApiRepository {
@@ -39,15 +41,9 @@ class HnApiRepository {
     )
   }
 
-  suspend fun getBestStories(page: Int): Result<List<Story.Overview>> {
-    return hnClient.getBestStories(page)
-  }
+  suspend fun <T : SortBy> getStories(sortBy: T): Result<StoriesResult<T>> = hnClient.getStories(sortBy)
 
   suspend fun getStoryWithComments(storyId: Story.Id): Result<Story.WithComments> {
     return hnClient.getStoryWithComments(storyId)
-  }
-
-  companion object {
-    const val PAGE_SIZE = HnClient.PAGE_SIZE
   }
 }

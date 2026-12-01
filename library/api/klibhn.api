@@ -3,9 +3,7 @@ public final class org/jraf/klibhn/VersionKt {
 }
 
 public abstract interface class org/jraf/klibhn/client/HnClient : java/lang/AutoCloseable {
-	public abstract fun getBestStoryIds-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun getStoryOverView-FEoTcrY (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun getStoryOverviews-gIAlu-s (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getStories-gIAlu-s (Lorg/jraf/klibhn/client/HnClient$SortBy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getStoryWithComments-FEoTcrY (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -42,28 +40,81 @@ public final class org/jraf/klibhn/client/HnClient$Configuration$Http$Proxy {
 	public final fun getPort ()I
 }
 
+public abstract interface class org/jraf/klibhn/client/HnClient$SortBy {
+}
+
+public final class org/jraf/klibhn/client/HnClient$SortBy$Best : org/jraf/klibhn/client/HnClient$SortBy {
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lorg/jraf/klibhn/client/HnClient$SortBy$Best;
+	public static synthetic fun copy$default (Lorg/jraf/klibhn/client/HnClient$SortBy$Best;IIILjava/lang/Object;)Lorg/jraf/klibhn/client/HnClient$SortBy$Best;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPage ()I
+	public final fun getSpanHours ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/jraf/klibhn/client/HnClient$SortBy$New : org/jraf/klibhn/client/HnClient$SortBy {
+	public fun <init> (Ljava/lang/Integer;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/Integer;)Lorg/jraf/klibhn/client/HnClient$SortBy$New;
+	public static synthetic fun copy$default (Lorg/jraf/klibhn/client/HnClient$SortBy$New;Ljava/lang/Integer;ILjava/lang/Object;)Lorg/jraf/klibhn/client/HnClient$SortBy$New;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNext ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/jraf/klibhn/client/HnClient$StoriesResult {
+	public fun <init> (Ljava/util/List;Lorg/jraf/klibhn/client/HnClient$SortBy;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Lorg/jraf/klibhn/client/HnClient$SortBy;
+	public final fun copy (Ljava/util/List;Lorg/jraf/klibhn/client/HnClient$SortBy;)Lorg/jraf/klibhn/client/HnClient$StoriesResult;
+	public static synthetic fun copy$default (Lorg/jraf/klibhn/client/HnClient$StoriesResult;Ljava/util/List;Lorg/jraf/klibhn/client/HnClient$SortBy;ILjava/lang/Object;)Lorg/jraf/klibhn/client/HnClient$StoriesResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNextPage ()Lorg/jraf/klibhn/client/HnClient$SortBy;
+	public final fun getStories ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class org/jraf/klibhn/client/HnClientKt {
 	public static final fun HnClient (Lorg/jraf/klibhn/client/HnClient$Configuration;)Lorg/jraf/klibhn/client/HnClient;
 	public static synthetic fun HnClient$default (Lorg/jraf/klibhn/client/HnClient$Configuration;ILjava/lang/Object;)Lorg/jraf/klibhn/client/HnClient;
+	public static final fun getStories (Lorg/jraf/klibhn/client/HnClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class org/jraf/klibhn/model/Comment {
 	public abstract fun getAuthor ()Ljava/lang/String;
 	public abstract fun getComments ()Ljava/util/List;
 	public abstract fun getCreationDate ()Lkotlin/time/Instant;
-	public abstract fun getId ()Lorg/jraf/klibhn/model/Comment$Id;
+	public abstract fun getId-k5eXKWE ()J
+	public abstract fun getParentComment ()Lorg/jraf/klibhn/model/Comment;
 	public abstract fun getText ()Ljava/lang/String;
 }
 
-public abstract interface class org/jraf/klibhn/model/Comment$Id {
+public final class org/jraf/klibhn/model/Comment$Id {
+	public static final synthetic fun box-impl (J)Lorg/jraf/klibhn/model/Comment$Id;
+	public static fun constructor-impl (J)J
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (JLjava/lang/Object;)Z
+	public static final fun equals-impl0 (JJ)Z
+	public final fun getId ()J
+	public fun hashCode ()I
+	public static fun hashCode-impl (J)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (J)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()J
 }
 
 public abstract interface class org/jraf/klibhn/model/Story {
 	public abstract fun getAuthor ()Ljava/lang/String;
+	public abstract fun getCommentCount ()I
 	public abstract fun getCreationDate ()Lkotlin/time/Instant;
 	public abstract fun getId-P1wMUsk ()J
 	public abstract fun getScore ()I
-	public abstract fun getText ()Ljava/lang/String;
 	public abstract fun getTitle ()Ljava/lang/String;
 	public abstract fun getUrl ()Ljava/lang/String;
 }
@@ -74,6 +125,7 @@ public final class org/jraf/klibhn/model/Story$Id {
 	public fun equals (Ljava/lang/Object;)Z
 	public static fun equals-impl (JLjava/lang/Object;)Z
 	public static final fun equals-impl0 (JJ)Z
+	public final fun getId ()J
 	public fun hashCode ()I
 	public static fun hashCode-impl (J)I
 	public fun toString ()Ljava/lang/String;
@@ -87,13 +139,13 @@ public abstract interface class org/jraf/klibhn/model/Story$Overview : org/jraf/
 	public abstract fun getCreationDate ()Lkotlin/time/Instant;
 	public abstract fun getId-P1wMUsk ()J
 	public abstract fun getScore ()I
-	public abstract fun getText ()Ljava/lang/String;
 	public abstract fun getTitle ()Ljava/lang/String;
 	public abstract fun getUrl ()Ljava/lang/String;
 }
 
 public abstract interface class org/jraf/klibhn/model/Story$WithComments : org/jraf/klibhn/model/Story {
 	public abstract fun getAuthor ()Ljava/lang/String;
+	public abstract fun getCommentCount ()I
 	public abstract fun getComments ()Ljava/util/List;
 	public abstract fun getCreationDate ()Lkotlin/time/Instant;
 	public abstract fun getId-P1wMUsk ()J
