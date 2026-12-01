@@ -3,7 +3,6 @@
 kotlin = "2.4.21"
 librarian = "0.2.2-SNAPSHOT"
 ktor = "3.6.1"
-kotlinx-serialization = "1.13.0"
 klibnanolog = "1.3.0"
 compose = "1.13.0-rc01"
 jetbrains-androidx-lifecycle = "2.11.0"
@@ -15,6 +14,7 @@ coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
 klibregexdsl = "1.1.0"
 sqldelight = "2.4.1"
+kotlinEnvVar = "1.0.6"
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
@@ -43,3 +43,4 @@ sqldelight-runtime = { group = "app.cash.sqldelight", name = "runtime", version.
 sqldelight-coroutines = { group = "app.cash.sqldelight", name = "coroutines-extensions", version.ref = "sqldelight" }
 sqldelight-sqliteDriver = { group = "app.cash.sqldelight", name = "sqlite-driver", version.ref = "sqldelight" }
 sqldelight-nativeDriver = { group = "app.cash.sqldelight", name = "native-driver", version.ref = "sqldelight" }
+kotlinEnvVar = { group = "dev.scottpierce", name = "kotlin-env-var", version.ref = "kotlinEnvVar" }

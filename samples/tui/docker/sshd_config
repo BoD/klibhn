@@ -10,6 +10,7 @@ PermitTTY yes
 PermitUserRC no
 PrintMotd no
 PrintLastLog no
+AcceptEnv HN_USER
 # Mosaic loads its native terminal library from the JVM classpath.
 SetEnv LANG=C.UTF-8 TUI_OPTS=--enable-native-access=ALL-UNNAMED
 ForceCommand echo 'Loading...'; exec /opt/hn/tui-jvm/bin/tui

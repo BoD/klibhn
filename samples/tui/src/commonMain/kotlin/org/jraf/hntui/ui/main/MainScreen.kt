@@ -35,6 +35,7 @@ import com.jakewharton.mosaic.layout.onKeyEvent
 import com.jakewharton.mosaic.layout.size
 import com.jakewharton.mosaic.modifier.Modifier
 import com.jakewharton.mosaic.ui.Box
+import org.jraf.hntui.data.envvar.EnvVarRepository
 import org.jraf.hntui.data.hnapi.HnApiRepository
 import org.jraf.hntui.data.settings.SettingsRepository
 import org.jraf.hntui.data.storage.db.StorageRepository
@@ -64,7 +65,8 @@ fun MainScreen() {
     // TODO use a DI framework
     val hnApiRepository = remember { HnApiRepository() }
     val settingsRepository = remember { SettingsRepository() }
-    val storageRepository = remember { StorageRepository(dbFile = settingsRepository.dbFile) }
+    val envVarRepository = remember { EnvVarRepository() }
+    val storageRepository = remember { StorageRepository(dbFile = settingsRepository.dbFile, userName = envVarRepository.getUserName()) }
     val viewModel = viewModel { MainViewModel() }
     val uiState by viewModel.uiState.collectAsState()
 

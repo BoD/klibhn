@@ -39,6 +39,7 @@ kotlin {
         implementation(libs.kotlinx.io.core)
         implementation(libs.sqldelight.runtime)
         implementation(libs.sqldelight.coroutines)
+        implementation(libs.kotlinEnvVar)
       }
     }
 
@@ -120,5 +121,5 @@ tasks.register<Exec>("dockerPushImage") {
   commandLine("docker", "image", "push", image)
 }
 
-// `./gradlew generateCommonMainHnDatabaseSchema` to generate the database schema (results in `src/commonMain/sqldelight/databases/hn`)
+// `./gradlew generateCommonMainHnDatabaseSchema` to generate the database schema (results in `src/commonMain/sqldelight/hn/databases`)
 // `./gradlew dockerPushImage` to build and push the docker image (override the tag with the `dockerImage` environment variable)

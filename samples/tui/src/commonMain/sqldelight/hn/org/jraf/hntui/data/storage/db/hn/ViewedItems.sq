@@ -2,21 +2,24 @@ CREATE TABLE ViewedItems (
     id INTEGER NOT NULL,
     item_type INTEGER NOT NULL,
     viewed_date INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
-    PRIMARY KEY (id, item_type)
+    user TEXT NOT NULL,
+    PRIMARY KEY (id, item_type, user)
 );
 
 insert:
 INSERT OR REPLACE INTO ViewedItems (
     id,
-    item_type
+    item_type,
+    user
 ) VALUES (
     :id,
-    :item_type
+    :item_type,
+    :user
 );
 
 select:
 SELECT id FROM ViewedItems
-WHERE item_type = :item_type;
+WHERE item_type = :item_type AND user = :user;
 
 delete:
-DELETE FROM ViewedItems WHERE id = :id AND item_type = :item_type;
+DELETE FROM ViewedItems WHERE id = :id AND item_type = :item_type AND user = :user;

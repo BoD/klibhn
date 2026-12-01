@@ -40,11 +40,14 @@ import org.jraf.klibhn.model.Story
 private const val ITEM_TYPE_STORY = 0L
 private const val ITEM_TYPE_COMMENT = 1L
 
-class StorageRepository(dbFile: Path) {
+class StorageRepository(
+  dbFile: Path,
+  private val userName: String,
+) {
   private val database: HnDatabase = HnDatabase(createSqlDriver(dbFile))
 
   fun getViewedStoryIds(): Flow<Set<Story.Id>> {
-    return database.viewedItemsQueries.select(ITEM_TYPE_STORY)
+    return database.viewedItemsQueries.select(item_type = ITEM_TYPE_STORY, user = userName)
       .asFlow()
       .mapToList(Dispatchers.IO)
       .map { rows ->
@@ -53,7 +56,7 @@ class StorageRepository(dbFile: Path) {
   }
 
   fun getViewedCommentIds(): Flow<Set<Comment.Id>> {
-    return database.viewedItemsQueries.select(ITEM_TYPE_COMMENT)
+    return database.viewedItemsQueries.select(item_type = ITEM_TYPE_COMMENT, user = userName)
       .asFlow()
       .mapToList(Dispatchers.IO)
       .map { rows ->
@@ -63,13 +66,13 @@ class StorageRepository(dbFile: Path) {
 
   suspend fun markStoryAsViewed(storyId: Story.Id) {
     withContext(Dispatchers.IO) {
-      database.viewedItemsQueries.insert(storyId.id, ITEM_TYPE_STORY).await()
+      database.viewedItemsQueries.insert(id = storyId.id, item_type = ITEM_TYPE_STORY, user = userName).await()
     }
   }
 
   suspend fun markCommentAsViewed(commentId: Comment.Id) {
     withContext(Dispatchers.IO) {
-      database.viewedItemsQueries.insert(commentId.id, ITEM_TYPE_COMMENT).await()
+      database.viewedItemsQueries.insert(id = commentId.id, item_type = ITEM_TYPE_COMMENT, user = userName).await()
     }
   }
 }
