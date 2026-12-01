@@ -247,6 +247,12 @@ class StoryListViewModel(
     }
   }
 
+  fun markStoryAsUnviewed(storyId: Story.Id) {
+    viewModelScope.launch {
+      storageRepository.markStoryAsUnviewed(storyId)
+    }
+  }
+
   fun cycleSortBy() {
     setSortBy(SortBy.entries[(sortBy.value.ordinal + 1) % SortBy.entries.size])
   }

@@ -70,6 +70,12 @@ class StorageRepository(
     }
   }
 
+  suspend fun markStoryAsUnviewed(storyId: Story.Id) {
+    withContext(Dispatchers.IO) {
+      database.viewedItemsQueries.delete(id = storyId.id, item_type = ITEM_TYPE_STORY, user = userName).await()
+    }
+  }
+
   suspend fun markCommentAsViewed(commentId: Comment.Id) {
     withContext(Dispatchers.IO) {
       database.viewedItemsQueries.insert(id = commentId.id, item_type = ITEM_TYPE_COMMENT, user = userName).await()

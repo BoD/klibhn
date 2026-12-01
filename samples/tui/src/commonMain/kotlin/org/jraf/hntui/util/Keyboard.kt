@@ -37,6 +37,7 @@ object Keyboard {
   val Q = KeyEvent("q")
   val R = KeyEvent("r")
   val S = KeyEvent("s")
+  val V = KeyEvent("v")
   val F5 = KeyEvent("F5")
   val F6 = KeyEvent("F6")
 }

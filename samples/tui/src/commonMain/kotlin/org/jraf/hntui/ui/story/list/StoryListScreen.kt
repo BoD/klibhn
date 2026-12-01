@@ -88,13 +88,19 @@ fun StoryListScreen(
 
         is UiState.Content -> {
           StoryList(
-            viewModel = viewModel,
             content = uiState,
             onUpKeyPressed = viewModel::onUpKeyPressed,
             onDownKeyPressed = viewModel::onDownKeyPressed,
             onSelectStory = { storyId ->
               viewModel.markStoryAsViewed(storyId)
               onSelectStory(storyId)
+            },
+            onReload = viewModel::reload,
+            onCycleSortBy = viewModel::cycleSortBy,
+            onToggleViewed = { storyId, isViewed ->
+              if (isViewed) viewModel.markStoryAsUnviewed(storyId) else viewModel.markStoryAsViewed(
+                storyId,
+              )
             },
             availableHeight = availableHeight,
             availableWidth = availableWidth,
@@ -108,17 +114,19 @@ fun StoryListScreen(
       StoryListViewModel.SortBy.Best24 -> "Best 1d"
       StoryListViewModel.SortBy.New -> "New"
     }
-    StatusBar("[↑/↓] Navigate", "[Enter] Open", "[r/F5] Reload", "[s/F6] Sort: $sort", "[q/Esc] Quit")
+    StatusBar("[↑/↓] Navigate", "[Enter] Open", "[r/F5] Reload", "[v] Toggle Viewed", "[s/F6] Sort: $sort", "[q/Esc] Quit")
   }
 }
 
 @Composable
 private fun StoryList(
-  viewModel: StoryListViewModel,
   content: UiState.Content,
   onUpKeyPressed: () -> Unit,
   onDownKeyPressed: () -> Unit,
   onSelectStory: (Story.Id) -> Unit,
+  onReload: () -> Unit,
+  onCycleSortBy: () -> Unit,
+  onToggleViewed: (Story.Id, Boolean) -> Unit,
   availableHeight: Int,
   availableWidth: Int,
 ) {
@@ -140,11 +148,16 @@ private fun StoryList(
           }
 
           Keyboard.F5, Keyboard.R -> {
-            viewModel.reload()
+            onReload()
+          }
+
+          Keyboard.V -> {
+            val story = content.stories[content.focusedIndex]
+            onToggleViewed(story.id, story.isViewed)
           }
 
           Keyboard.F6, Keyboard.S -> {
-            viewModel.cycleSortBy()
+            onCycleSortBy()
           }
 
           else -> return@onKeyEvent false
