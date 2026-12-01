@@ -108,7 +108,7 @@ fun StoryListScreen(
       StoryListViewModel.SortBy.Best24 -> "Best 1d"
       StoryListViewModel.SortBy.New -> "New"
     }
-    StatusBar("[↑/↓] Navigate", "[Enter] Open", "[r/F5] Reload", "[F6] Sort: $sort", "[q/Esc] Quit")
+    StatusBar("[↑/↓] Navigate", "[Enter] Open", "[r/F5] Reload", "[s/F6] Sort: $sort", "[q/Esc] Quit")
   }
 }
 
@@ -143,7 +143,7 @@ private fun StoryList(
             viewModel.reload()
           }
 
-          Keyboard.F6 -> {
+          Keyboard.F6, Keyboard.S -> {
             viewModel.cycleSortBy()
           }
 

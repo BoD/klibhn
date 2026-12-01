@@ -75,4 +75,23 @@ class StorageRepository(
       database.viewedItemsQueries.insert(id = commentId.id, item_type = ITEM_TYPE_COMMENT, user = userName).await()
     }
   }
+
+  fun getPreference(key: String, defaultValue: String): Flow<String> {
+    return database.preferencesQueries.select(user = userName, key = key)
+      .asFlow()
+      .mapToList(Dispatchers.IO)
+      .map { rows ->
+        rows.singleOrNull() ?: defaultValue
+      }
+  }
+
+  suspend fun setPreference(key: String, value: String) {
+    withContext(Dispatchers.IO) {
+      database.preferencesQueries.insert(user = userName, key = key, value = value).await()
+    }
+  }
+
+  companion object {
+    const val PREFERENCE_KEY_SORT_BY = "sort_by"
+  }
 }

@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.jraf.hntui.data.hnapi.HnApiRepository
@@ -113,7 +114,14 @@ class StoryListViewModel(
   )
 
   private val screenDimensions = MutableStateFlow<Dimensions?>(null)
-  private val sortBy = MutableStateFlow(SortBy.Best48) // TODO persist sortBy in storage
+  private val sortBy = storageRepository.getPreference(StorageRepository.PREFERENCE_KEY_SORT_BY, SortBy.Best48.name)
+    .map { SortBy.valueOf(it) }
+    .stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.WhileSubscribed(5.seconds),
+      initialValue = SortBy.Best48,
+    )
+
   private val requestedStoryCount = MutableStateFlow(0)
   private val focusedIndex = MutableStateFlow(0)
   private val scroll = MutableStateFlow(0)
@@ -242,8 +250,10 @@ class StoryListViewModel(
   }
 
   private fun setSortBy(sortBy: SortBy) {
-    this.sortBy.value = sortBy
-    reload()
+    viewModelScope.launch {
+      storageRepository.setPreference(StorageRepository.PREFERENCE_KEY_SORT_BY, sortBy.name)
+      reload()
+    }
   }
 
   fun reload() {

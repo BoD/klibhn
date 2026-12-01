@@ -1,0 +1,24 @@
+CREATE TABLE Preferences (
+    user TEXT NOT NULL,
+    key TEXT NOT NULL,
+    value TEXT NOT NULL,
+    PRIMARY KEY (user, key)
+);
+
+insert:
+INSERT OR REPLACE INTO Preferences (
+    user,
+    key,
+    value
+) VALUES (
+    :user,
+    :key,
+    :value
+);
+
+select:
+SELECT value FROM Preferences
+WHERE user = :user AND key = :key;
+
+delete:
+DELETE FROM Preferences WHERE user = :user AND key = :key;
