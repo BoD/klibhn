@@ -11,7 +11,7 @@
   },
   "createdBy": {
     "gradle": {
-      "version": "9.9.2"
+      "version": "9.9.3"
     }
   },
   "variants": [
@@ -66,21 +66,21 @@
           "group": "io.ktor",
           "module": "ktor-client-okhttp",
           "version": {
-            "requires": "3.6.1"
+            "requires": "3.6.2"
           }
         },
         {
           "group": "io.ktor",
           "module": "ktor-client-core",
           "version": {
-            "requires": "3.6.1"
+            "requires": "3.6.2"
           }
         },
         {
           "group": "io.ktor",
           "module": "ktor-client-logging",
           "version": {
-            "requires": "3.6.1"
+            "requires": "3.6.2"
           }
         },
         {
