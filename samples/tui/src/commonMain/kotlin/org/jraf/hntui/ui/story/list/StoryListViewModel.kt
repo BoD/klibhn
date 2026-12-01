@@ -113,7 +113,7 @@ class StoryListViewModel(
   )
 
   private val screenDimensions = MutableStateFlow<Dimensions?>(null)
-  private val sortBy = MutableStateFlow(SortBy.New)
+  private val sortBy = MutableStateFlow(SortBy.Best48) // TODO persist sortBy in storage
   private val requestedStoryCount = MutableStateFlow(0)
   private val focusedIndex = MutableStateFlow(0)
   private val scroll = MutableStateFlow(0)
