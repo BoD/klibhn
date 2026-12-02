@@ -27,22 +27,28 @@ package org.jraf.klibhn.client
 
 import org.jraf.klibhn.client.HnClient.SortBy
 import org.jraf.klibhn.client.HnClient.StoriesResult
+import org.jraf.klibhn.internal.client.ConfigurationImpl
+import org.jraf.klibhn.internal.client.ConfigurationImpl.HttpImpl
+import org.jraf.klibhn.internal.client.ConfigurationImpl.HttpImpl.ProxyImpl
 import org.jraf.klibhn.internal.client.HnClientImpl
+import org.jraf.klibhn.internal.client.SortByImpl
+import org.jraf.klibhn.internal.client.StoriesResultImpl
 import org.jraf.klibhn.model.Story
 
 interface HnClient : AutoCloseable {
-  class Configuration(
-    val http: Http = Http(),
-  ) {
-    class Http(
-      val loggingLevel: LoggingLevel = LoggingLevel.NONE,
-      val proxy: Proxy? = null,
-      val bypassSslChecks: Boolean = false,
-    ) {
-      class Proxy(
-        val host: String,
-        val port: Int,
-      )
+  interface Configuration {
+    val http: Http
+
+    interface Http {
+      val loggingLevel: LoggingLevel
+      val logger: (message: String) -> Unit
+      val proxy: Proxy?
+      val bypassSslChecks: Boolean
+
+      interface Proxy {
+        val host: String
+        val port: Int
+      }
 
       enum class LoggingLevel {
         /**
@@ -54,33 +60,59 @@ interface HnClient : AutoCloseable {
         BODY,
         ALL,
       }
+
+      companion object {
+        fun Proxy(host: String, port: Int): Proxy = ProxyImpl(host = host, port = port)
+      }
+    }
+
+    companion object {
+      fun Http(
+        loggingLevel: Http.LoggingLevel = Http.LoggingLevel.NONE,
+        logger: (message: String) -> Unit = { message -> println(message) },
+        proxy: Http.Proxy? = null,
+        bypassSslChecks: Boolean = false,
+      ): Http = HttpImpl(
+        loggingLevel = loggingLevel,
+        logger = logger,
+        proxy = proxy,
+        bypassSslChecks = bypassSslChecks,
+      )
     }
   }
 
   sealed interface SortBy {
-    data class New(
-      val next: Int?,
-    ) : SortBy
+    interface New : SortBy {
+      val next: Int?
+    }
 
-    data class Best(
-      val page: Int,
-      val spanHours: Int,
-    ) : SortBy {
-      init {
-        require(page > 0) { "page must be > 0" }
-        require(spanHours > 0) { "spanHours must be > 0" }
-      }
+    interface Best : SortBy {
+      val page: Int
+      val spanHours: Int
+    }
+
+    companion object {
+      fun New(next: Int?): New = SortByImpl.New(next = next)
+
+      fun Best(page: Int, spanHours: Int): Best = SortByImpl.Best(page = page, spanHours = spanHours)
     }
   }
 
-  data class StoriesResult<T : SortBy>(
-    val stories: List<Story.Overview>,
-    val nextPage: T,
-  )
+  interface StoriesResult<T : SortBy> {
+    val stories: List<Story.Overview>
+    val nextPage: T
+  }
 
   suspend fun <T : SortBy> getStories(sortBy: T): Result<StoriesResult<T>>
 
   suspend fun getStoryWithComments(id: Story.Id): Result<Story.WithComments>
+
+  companion object {
+    fun Configuration(http: Configuration.Http = Configuration.Http()): Configuration = ConfigurationImpl(http = http)
+
+    fun <T : SortBy> StoriesResult(stories: List<Story.Overview>, nextPage: T): StoriesResult<T> =
+      StoriesResultImpl(stories = stories, nextPage = nextPage)
+  }
 }
 
 fun HnClient(

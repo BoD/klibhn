@@ -27,7 +27,7 @@
 
 package org.jraf.klibhn.model
 
-import kotlin.jvm.JvmInline
+import org.jraf.klibhn.internal.model.CommentImpl
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -39,8 +39,11 @@ interface Comment {
   val comments: List<Comment>
   val parentComment: Comment?
 
-  @JvmInline
-  value class Id(
-    val id: Long,
-  )
+  interface Id {
+    val id: Long
+  }
+
+  companion object {
+    fun Id(id: Long): Id = CommentImpl.Id(id)
+  }
 }

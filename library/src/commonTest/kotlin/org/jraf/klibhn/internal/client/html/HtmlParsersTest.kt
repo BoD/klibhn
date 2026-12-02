@@ -47,12 +47,13 @@ class HtmlParsersTest {
 
   @Test
   fun parseBestStoriesInPageOrder() {
-    val (stories, nextPage) = HnStoryListHtmlParser().parseStoryList(
+    val result = HnStoryListHtmlParser().parseStoryList(
       readFixture("stories-best.html"),
       SortBy.Best(page = 1, spanHours = 72),
     )
-    assertEquals(2, nextPage.page)
-    assertEquals(72, nextPage.spanHours)
+    val stories = result.stories
+    assertEquals(2, result.nextPage.page)
+    assertEquals(72, result.nextPage.spanHours)
     assertEquals(30, stories.size)
     assertEquals(listOf(50660180L, 50655664L, 50647673L), stories.take(3).map { it.id.id })
     assertEquals(50655868L, stories.last().id.id)
@@ -68,8 +69,9 @@ class HtmlParsersTest {
 
   @Test
   fun parseNewStoriesInPageOrder() {
-    val (stories, nextPage) = HnStoryListHtmlParser().parseStoryList(readFixture("stories-new.html"), SortBy.New(next = null))
-    assertEquals(50714029, nextPage.next)
+    val result = HnStoryListHtmlParser().parseStoryList(readFixture("stories-new.html"), SortBy.New(next = null))
+    val stories = result.stories
+    assertEquals(50714029, result.nextPage.next)
     assertEquals(30, stories.size)
     assertEquals(listOf(50714360L, 50714359L, 50714350L), stories.take(3).map { it.id.id })
     assertEquals(50714035L, stories.last().id.id)

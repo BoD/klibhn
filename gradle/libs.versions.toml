@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 librarian = "0.2.2-SNAPSHOT"
 ktor = "3.6.2"
 klibnanolog = "1.3.0"

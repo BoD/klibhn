@@ -28,6 +28,7 @@
 package org.jraf.klibhn.internal.client.html
 
 import io.ktor.http.parseQueryString
+import org.jraf.klibhn.client.HnClient
 import org.jraf.klibhn.client.HnClient.SortBy
 import org.jraf.klibhn.client.HnClient.StoriesResult
 import org.jraf.klibhn.internal.model.StoryImpl
@@ -125,7 +126,7 @@ internal class HnStoryListHtmlParser {
         commentCount = commentCountRegex.find(subtext)?.groupValues?.get(1)?.toInt() ?: 0,
       )
     }.toList()
-    return StoriesResult(stories, parseNextPage(htmlStr, sortBy))
+    return HnClient.StoriesResult(stories, parseNextPage(htmlStr, sortBy))
   }
 
   private fun <T : SortBy> parseNextPage(htmlStr: String, sortBy: T): T {
@@ -136,16 +137,15 @@ internal class HnStoryListHtmlParser {
       is SortBy.Best -> {
         check(path == "best") { "Expected a best stories pagination link" }
         val page = checkNotNull(parameters["p"]?.toIntOrNull()) { "Invalid next best stories page" }
-        sortBy.copy(page = page)
+        SortBy.Best(page = page, spanHours = sortBy.spanHours)
       }
 
       is SortBy.New -> {
         check(path == "newest") { "Expected a newest stories pagination link" }
         val next = checkNotNull(parameters["next"]?.toIntOrNull()) { "Invalid next story ID" }
-        sortBy.copy(next = next)
+        SortBy.New(next = next)
       }
     }
-    // Both branches copy the same final SortBy subtype supplied by the caller.
     @Suppress("UNCHECKED_CAST")
     return nextPage as T
   }

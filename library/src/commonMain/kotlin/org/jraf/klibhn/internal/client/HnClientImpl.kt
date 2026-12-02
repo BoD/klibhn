@@ -39,7 +39,6 @@ import org.jraf.klibhn.client.HnClient.Configuration.Http.LoggingLevel
 import org.jraf.klibhn.client.HnClient.SortBy
 import org.jraf.klibhn.client.HnClient.StoriesResult
 import org.jraf.klibhn.model.Story
-import org.jraf.klibnanolog.logd
 
 internal class HnClientImpl(
   private var configuration: Configuration,
@@ -72,8 +71,7 @@ internal class HnClientImpl(
         install(Logging) {
           logger = object : Logger {
             override fun log(message: String) {
-              // TODO: remove klibnanolog dependency
-              logd(message)
+              configuration.http.logger(message)
             }
           }
           level = when (configuration.http.loggingLevel) {
@@ -107,3 +105,4 @@ internal expect fun createHttpClient(
   configuration: Configuration.Http,
   configure: HttpClientConfig<*>.() -> Unit,
 ): HttpClient
+

@@ -26,6 +26,7 @@
 package org.jraf.klibhn.internal.model
 
 import org.jraf.klibhn.model.Comment
+import kotlin.jvm.JvmInline
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -37,6 +38,9 @@ internal data class CommentImpl(
   override val text: String,
   override var comments: List<Comment>,
 ) : Comment {
+  @JvmInline
+  value class Id(override val id: Long) : Comment.Id
+
   // Not a constructor property to avoid cycles in the data class's equals/hashCode/toString
   override var parentComment: Comment? = null
 }

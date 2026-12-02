@@ -29,10 +29,14 @@ package org.jraf.klibhn.internal.model
 
 import org.jraf.klibhn.model.Comment
 import org.jraf.klibhn.model.Story
+import kotlin.jvm.JvmInline
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 internal interface StoryImpl {
+  @JvmInline
+  value class Id(override val id: Long) : Story.Id
+
   data class Overview(
     override val id: Story.Id,
     override val creationDate: Instant,

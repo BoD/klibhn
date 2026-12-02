@@ -27,7 +27,7 @@
 
 package org.jraf.klibhn.model
 
-import kotlin.jvm.JvmInline
+import org.jraf.klibhn.internal.model.StoryImpl
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -63,8 +63,11 @@ sealed interface Story {
     val comments: List<Comment>
   }
 
-  @JvmInline
-  value class Id(
-    val id: Long,
-  )
+  interface Id {
+    val id: Long
+  }
+
+  companion object {
+    fun Id(id: Long): Id = StoryImpl.Id(id)
+  }
 }

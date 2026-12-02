@@ -19,9 +19,6 @@ kotlin {
 
         // Regex
         implementation(libs.klibregexdsl)
-
-        // Logging
-        implementation(libs.klibnanolog)
       }
     }
 
