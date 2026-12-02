@@ -23,14 +23,16 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalTime::class)
-
 package org.jraf.klibhn.model
 
+import kotlinx.library.watchdog.ExemptionReason
+import kotlinx.library.watchdog.IntentionallyExhaustive
+import kotlinx.library.watchdog.IntentionallyOpen
+import org.jraf.klibhn.InternalKLibHnApi
 import org.jraf.klibhn.internal.model.StoryImpl
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
+@IntentionallyExhaustive(reason = ExemptionReason.API_DESIGN)
 sealed interface Story {
   val id: Id
   val creationDate: Instant
@@ -40,7 +42,7 @@ sealed interface Story {
   val url: String?
   val commentCount: Int
 
-
+  @SubclassOptInRequired(InternalKLibHnApi::class)
   interface Overview : Story {
     override val id: Id
     override val creationDate: Instant
@@ -51,6 +53,7 @@ sealed interface Story {
     override val commentCount: Int
   }
 
+  @SubclassOptInRequired(InternalKLibHnApi::class)
   interface WithComments : Story {
     override val id: Id
     override val creationDate: Instant
@@ -63,6 +66,7 @@ sealed interface Story {
     val comments: List<Comment>
   }
 
+  @IntentionallyOpen(reason = ExemptionReason.API_DESIGN)
   interface Id {
     val id: Long
   }

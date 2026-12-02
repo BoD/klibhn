@@ -25,6 +25,10 @@
 
 package org.jraf.klibhn.client
 
+import kotlinx.library.watchdog.ExemptionReason
+import kotlinx.library.watchdog.IntentionallyExhaustive
+import kotlinx.library.watchdog.IntentionallyOpen
+import org.jraf.klibhn.InternalKLibHnApi
 import org.jraf.klibhn.client.HnClient.SortBy
 import org.jraf.klibhn.client.HnClient.StoriesResult
 import org.jraf.klibhn.internal.client.ConfigurationImpl
@@ -35,21 +39,26 @@ import org.jraf.klibhn.internal.client.SortByImpl
 import org.jraf.klibhn.internal.client.StoriesResultImpl
 import org.jraf.klibhn.model.Story
 
+@SubclassOptInRequired(InternalKLibHnApi::class)
 interface HnClient : AutoCloseable {
+  @IntentionallyOpen(reason = ExemptionReason.API_DESIGN)
   interface Configuration {
     val http: Http
 
+    @IntentionallyOpen(reason = ExemptionReason.API_DESIGN)
     interface Http {
       val loggingLevel: LoggingLevel
       val logger: (message: String) -> Unit
       val proxy: Proxy?
       val bypassSslChecks: Boolean
 
+      @IntentionallyOpen(reason = ExemptionReason.API_DESIGN)
       interface Proxy {
         val host: String
         val port: Int
       }
 
+      @IntentionallyExhaustive(reason = ExemptionReason.API_DESIGN)
       enum class LoggingLevel {
         /**
          * No logs.
@@ -81,11 +90,14 @@ interface HnClient : AutoCloseable {
     }
   }
 
+  @IntentionallyExhaustive(reason = ExemptionReason.EXTERNAL_CONTRACT, description = "Per HackerNews API")
   sealed interface SortBy {
+    @IntentionallyOpen(reason = ExemptionReason.API_DESIGN)
     interface New : SortBy {
       val next: Int?
     }
 
+    @IntentionallyOpen(reason = ExemptionReason.API_DESIGN)
     interface Best : SortBy {
       val page: Int
       val spanHours: Int
@@ -98,6 +110,7 @@ interface HnClient : AutoCloseable {
     }
   }
 
+  @SubclassOptInRequired(InternalKLibHnApi::class)
   interface StoriesResult<T : SortBy> {
     val stories: List<Story.Overview>
     val nextPage: T

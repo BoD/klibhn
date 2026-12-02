@@ -27,10 +27,12 @@
 
 package org.jraf.klibhn.model
 
+import org.jraf.klibhn.InternalKLibHnApi
 import org.jraf.klibhn.internal.model.CommentImpl
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
+@SubclassOptInRequired(InternalKLibHnApi::class)
 interface Comment {
   val id: Id
   val creationDate: Instant
@@ -39,6 +41,7 @@ interface Comment {
   val comments: List<Comment>
   val parentComment: Comment?
 
+  @SubclassOptInRequired(InternalKLibHnApi::class)
   interface Id {
     val id: Long
   }

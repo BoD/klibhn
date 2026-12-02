@@ -6,6 +6,10 @@
 // - Show declarations: true
 
 // Library unique name: <org.jraf.klibhn:klibhn>
+open annotation class org.jraf.klibhn/InternalKLibHnApi : kotlin/Annotation { // org.jraf.klibhn/InternalKLibHnApi|null[0]
+    constructor <init>() // org.jraf.klibhn/InternalKLibHnApi.<init>|<init>(){}[0]
+}
+
 abstract interface org.jraf.klibhn.client/HnClient : kotlin/AutoCloseable { // org.jraf.klibhn.client/HnClient|null[0]
     abstract suspend fun <#A1: org.jraf.klibhn.client/HnClient.SortBy> getStories(#A1): kotlin/Result<org.jraf.klibhn.client/HnClient.StoriesResult<#A1>> // org.jraf.klibhn.client/HnClient.getStories|getStories(0:0){0§<org.jraf.klibhn.client.HnClient.SortBy>}[0]
     abstract suspend fun getStoryWithComments(org.jraf.klibhn.model/Story.Id): kotlin/Result<org.jraf.klibhn.model/Story.WithComments> // org.jraf.klibhn.client/HnClient.getStoryWithComments|getStoryWithComments(org.jraf.klibhn.model.Story.Id){}[0]

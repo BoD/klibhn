@@ -14,6 +14,7 @@ kotlinx-io = "0.9.3"
 klibregexdsl = "1.1.0"
 sqldelight = "2.4.1"
 kotlinEnvVar = "1.0.6"
+apiWatchdog = "0.3.0"
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
@@ -23,6 +24,7 @@ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 compose = { id = "org.jetbrains.compose", version.ref = "compose" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
+kotlin-apiWatchdog = { id = "org.jetbrains.kotlin.library.api-watchdog", version.ref = "apiWatchdog" }
 
 [libraries]
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
