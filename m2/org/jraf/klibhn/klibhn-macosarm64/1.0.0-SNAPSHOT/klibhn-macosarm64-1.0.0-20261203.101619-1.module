@@ -50,7 +50,7 @@
           "group": "org.jetbrains.kotlinx",
           "module": "library-api-watchdog-plugin-annotations",
           "version": {
-            "requires": "0.3.0"
+            "requires": "0.3.1"
           }
         },
         {
@@ -145,7 +145,7 @@
           "group": "org.jetbrains.kotlinx",
           "module": "library-api-watchdog-plugin-annotations",
           "version": {
-            "requires": "0.3.0"
+            "requires": "0.3.1"
           }
         },
         {
