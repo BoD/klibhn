@@ -71,7 +71,27 @@ private fun String.split(maxWidth: Int, firstLineMaxWidth: Int): List<String> {
   return lines
 }
 
-fun List<String>.wrapped(maxWidth: Int): List<String> = flatMap { it.wrapped(maxWidth) }
+fun List<String>.wrapped(maxWidth: Int): List<String> = flatMap { it.wrapped(maxWidth) }.let {
+  buildList {
+    var isQuote = false
+    for ([index, line] in it.withIndex()) {
+      if (line.startsWith(">")) {
+        if (!isQuote) {
+          if (index != 0) {
+            add("")
+          }
+          isQuote = true
+        }
+      } else {
+        if (isQuote) {
+          isQuote = false
+          add("")
+        }
+      }
+      add(line)
+    }
+  }
+}
 
 fun String.wrapped(maxWidth: Int): List<String> {
   if (length <= maxWidth) {
@@ -80,7 +100,15 @@ fun String.wrapped(maxWidth: Int): List<String> {
   val isQuote = startsWith(">")
   val isListItem = startsWith("- ")
   val lines = mutableListOf<String>()
-  val words = split(" ").toMutableList()
+
+  // Replace >xyz with > xyz
+  val text = if (isQuote) {
+    "> " + substring(1).trimStart()
+  } else {
+    this
+  }
+
+  val words = text.split(" ").toMutableList()
   var currentLine = ""
   while (words.isNotEmpty()) {
     val word = words.removeAt(0)
