@@ -6,7 +6,6 @@ RUN apt-get update \
         ca-certificates ncurses-term openssh-server \
     && rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_*_key*
 
-COPY tui-jvm/ /opt/hn/tui-jvm/
 COPY sshd_config /etc/ssh/sshd_config_hn
 COPY start-sshd /usr/local/bin/start-hn-sshd
 
@@ -18,3 +17,5 @@ RUN ln -s "$JAVA_HOME/bin/java" /usr/local/bin/java \
 
 EXPOSE 2222
 ENTRYPOINT ["/usr/local/bin/start-hn-sshd"]
+
+COPY tui-jvm/ /opt/hn/tui-jvm/

@@ -103,6 +103,10 @@ fun StoryDetailsScreen(
                 viewModel.onRightKeyPressed()
               }
 
+              Keyboard.F5, Keyboard.R -> {
+                viewModel.reload()
+              }
+
               else -> return@onKeyEvent false
             }
             true
@@ -129,7 +133,7 @@ fun StoryDetailsScreen(
       }
     }
 
-    StatusBar("[↑/↓] Navigate", "[←/→] Expand/Collapse", "[Esc] Back", "[q] Quit")
+    StatusBar("[↑/↓] Navigate", "[←/→] Expand/Collapse", "[r/F5] Reload", "[Esc] Back", "[q] Quit")
   }
 }
 

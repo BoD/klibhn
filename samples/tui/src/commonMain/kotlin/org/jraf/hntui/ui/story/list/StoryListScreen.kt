@@ -37,6 +37,7 @@ import com.jakewharton.mosaic.modifier.Modifier
 import com.jakewharton.mosaic.text.SpanStyle
 import com.jakewharton.mosaic.text.buildAnnotatedString
 import com.jakewharton.mosaic.text.withStyle
+import com.jakewharton.mosaic.ui.Box
 import com.jakewharton.mosaic.ui.Color
 import com.jakewharton.mosaic.ui.Column
 import com.jakewharton.mosaic.ui.Text
@@ -83,7 +84,22 @@ fun StoryListScreen(
         }
 
         is UiState.Error -> {
-          Error(uiState.throwable)
+          Box(
+            modifier = Modifier
+              .fillMaxSize()
+              .onKeyEvent { keyEvent ->
+                when (keyEvent) {
+                  Keyboard.F5, Keyboard.R -> {
+                    viewModel.reload()
+                  }
+
+                  else -> return@onKeyEvent false
+                }
+                true
+              },
+          ) {
+            Error(uiState.throwable)
+          }
         }
 
         is UiState.Content -> {

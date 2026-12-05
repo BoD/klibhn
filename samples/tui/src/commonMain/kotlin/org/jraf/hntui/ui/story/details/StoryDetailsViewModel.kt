@@ -23,9 +23,12 @@
  * limitations under the License.
  */
 
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package org.jraf.hntui.ui.story.details
 
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,6 +37,7 @@ import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -42,6 +46,7 @@ import org.jraf.hntui.data.storage.db.StorageRepository
 import org.jraf.hntui.ui.story.details.StoryDetailsViewModel.UiState.Content.UiComment
 import org.jraf.hntui.ui.story.details.StoryDetailsViewModel.UiState.Content.UiStory
 import org.jraf.hntui.util.Dimensions
+import org.jraf.hntui.util.Signal
 import org.jraf.hntui.util.TuiViewModel
 import org.jraf.hntui.util.htmlWrapped
 import org.jraf.hntui.util.wrapped
@@ -105,23 +110,29 @@ class StoryDetailsViewModel(
     }
   }
 
-  private val storyLoadingState = flow {
-    hnApiRepository.getStoryWithComments(storyId)
-      .onFailure {
-        emit(StoryLoadingState.Error(it))
-      }
-      .onSuccess { story ->
-        // Focus the first comment, and mark it as viewed
-        story.comments.firstOrNull()?.let {
-          focusedCommentId.value = it.id
-          markCommentAsViewed(it.id)
+  private val reloadSignal = Signal()
+
+  private val storyLoadingState = reloadSignal.flatMapLatest {
+    flow {
+      emit(StoryLoadingState.Loading)
+      hnApiRepository.getStoryWithComments(storyId)
+        .onFailure {
+          emit(StoryLoadingState.Error(it))
         }
+        .onSuccess { story ->
+          // Focus the first comment, and mark it as viewed
+          focusedCommentId.value = story.comments.firstOrNull()?.id
+          story.comments.firstOrNull()?.let {
+            markCommentAsViewed(it.id)
+          }
+          scroll.value = 0
 
-        // Collapse all comments by default
-        collapsedCommentIds.value = story.allCollapsibleCommentIds()
+          // Collapse all comments by default
+          collapsedCommentIds.value = story.allCollapsibleCommentIds()
 
-        emit(StoryLoadingState.Content(story = story, commentsById = story.commentsById()))
-      }
+          emit(StoryLoadingState.Content(story = story, commentsById = story.commentsById()))
+        }
+    }
   }.stateIn(
     scope = viewModelScope,
     started = SharingStarted.WhileSubscribed(5.seconds),
@@ -202,6 +213,10 @@ class StoryDetailsViewModel(
 
   fun setScreenDimensions(dimensions: Dimensions) {
     screenDimensions.value = dimensions
+  }
+
+  fun reload() {
+    reloadSignal()
   }
 
   private fun Comment.allCollapsibleCommentIds(): Set<Comment.Id> {
