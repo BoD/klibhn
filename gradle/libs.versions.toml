@@ -36,6 +36,7 @@ jetbrains-androidx-lifecycle-viewmodelCompose = { group = "org.jetbrains.android
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinx-datetime" }
 konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
 mosaic-runtime = { group = "com.jakewharton.mosaic", name = "mosaic-runtime", version.ref = "mosaic" }
+mosaic-tty = { group = "com.jakewharton.mosaic", name = "mosaic-tty", version.ref = "mosaic" }
 logback = { group = "ch.qos.logback", name = "logback-classic", version.ref = "logback" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-io-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-io-core", version.ref = "kotlinx-io" }

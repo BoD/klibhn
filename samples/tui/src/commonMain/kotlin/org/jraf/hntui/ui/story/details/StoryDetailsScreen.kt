@@ -53,7 +53,7 @@ import org.jraf.hntui.ui.story.details.StoryDetailsViewModel.Companion.INDENT_WI
 import org.jraf.hntui.ui.story.details.StoryDetailsViewModel.UiState
 import org.jraf.hntui.ui.story.details.StoryDetailsViewModel.UiState.Content.UiComment
 import org.jraf.hntui.ui.story.details.StoryDetailsViewModel.UiState.Content.UiStory
-import org.jraf.hntui.ui.theme.Colors
+import org.jraf.hntui.ui.theme.LocalTheme
 import org.jraf.hntui.util.Dimensions
 import org.jraf.hntui.util.Keyboard
 import org.jraf.hntui.util.WithConstraints
@@ -167,7 +167,7 @@ private fun Story(
       // Only build the comments that overlap the visible range
       if (lineIndex + commentLineCount > start) {
         val commentLines = comment.toAnnotatedString(availableWidth, isFocused = comment.id == content.focusedCommentId)
-        for ((i, commentLine) in commentLines.withIndex()) {
+        for ([i, commentLine] in commentLines.withIndex()) {
           if (lineIndex + i in start..<end) lines += commentLine
         }
       }
@@ -229,7 +229,7 @@ private fun UiComment.toAnnotatedString(availableWidth: Int, isFocused: Boolean)
         withStyle(
           SpanStyle(
             background = if (isFocused) {
-              Colors.FocusedBackground
+              LocalTheme.current.FocusedBackground
             } else {
               Color.Unspecified
             },
@@ -285,7 +285,7 @@ private fun UiComment.toAnnotatedString(availableWidth: Int, isFocused: Boolean)
             SpanStyle(
               textStyle = (if (textLine.startsWith(">")) TextStyle.Italic else TextStyle.Unspecified),
               background = if (isFocused) {
-                Colors.FocusedBackground
+                LocalTheme.current.FocusedBackground
               } else {
                 Color.Unspecified
               },

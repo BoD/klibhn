@@ -48,7 +48,7 @@ import org.jraf.hntui.ui.components.Error
 import org.jraf.hntui.ui.components.Loading
 import org.jraf.hntui.ui.components.StatusBar
 import org.jraf.hntui.ui.story.list.StoryListViewModel.UiState
-import org.jraf.hntui.ui.theme.Colors
+import org.jraf.hntui.ui.theme.LocalTheme
 import org.jraf.hntui.util.Dimensions
 import org.jraf.hntui.util.Keyboard
 import org.jraf.hntui.util.WithConstraints
@@ -197,7 +197,7 @@ private fun StoryList(
                 TextStyle.Dim
               },
               background = if (isFocused) {
-                Colors.FocusedBackground
+                LocalTheme.current.FocusedBackground
               } else {
                 Color.Unspecified
               },

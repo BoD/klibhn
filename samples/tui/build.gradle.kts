@@ -1,3 +1,4 @@
+
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -34,6 +35,7 @@ kotlin {
         implementation(project(":klibhn"))
         implementation(libs.klibnanolog)
         implementation(libs.mosaic.runtime)
+        implementation(libs.mosaic.tty)
         implementation(libs.jetbrains.androidx.lifecycle.viewmodelCompose)
         implementation(libs.kotlinx.datetime)
         implementation(libs.kotlinx.io.core)

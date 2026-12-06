@@ -10,7 +10,8 @@ PermitTTY yes
 PermitUserRC no
 PrintMotd no
 PrintLastLog no
-AcceptEnv HN_USER
+AcceptEnv COLORTERM TERM_PROGRAM TERM_PROGRAM_VERSION HN_USER
 # Mosaic loads its native terminal library from the JVM classpath.
-SetEnv LANG=C.UTF-8 TUI_OPTS=--enable-native-access=ALL-UNNAMED
+# Also we force true colors, even if we don't really know if the terminal supports it, but it's 2026.
+SetEnv LANG=C.UTF-8 TUI_OPTS=--enable-native-access=ALL-UNNAMED COLORTERM=truecolor
 ForceCommand echo 'Loading...'; exec /opt/hn/tui-jvm/bin/tui
