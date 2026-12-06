@@ -279,11 +279,12 @@ private fun UiComment.toAnnotatedString(availableWidth: Int, isFocused: Boolean)
 
     // Text lines
     for (textLine in textLines) {
+      val isQuote = textLine.startsWith("│")
       add(
         buildAnnotatedString {
           withStyle(
             SpanStyle(
-              textStyle = (if (textLine.startsWith(">")) TextStyle.Italic else TextStyle.Unspecified),
+              textStyle = (if (isQuote) TextStyle.Italic + TextStyle.Dim else TextStyle.Unspecified),
               background = if (isFocused) {
                 LocalTheme.current.FocusedBackground
               } else {

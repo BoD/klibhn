@@ -75,7 +75,7 @@ fun List<String>.wrapped(maxWidth: Int): List<String> = flatMap { it.wrapped(max
   buildList {
     var isQuote = false
     for ([index, line] in it.withIndex()) {
-      if (line.startsWith(">")) {
+      if (line.startsWith("│")) {
         if (!isQuote) {
           if (index != 0) {
             add("")
@@ -94,20 +94,20 @@ fun List<String>.wrapped(maxWidth: Int): List<String> = flatMap { it.wrapped(max
 }
 
 fun String.wrapped(maxWidth: Int): List<String> {
-  if (length <= maxWidth) {
-    return listOf(this)
-  }
   val isQuote = startsWith(">")
   val isListItem = startsWith("- ")
-  val lines = mutableListOf<String>()
 
-  // Replace >xyz with > xyz
+  // Replace ">xyz" with "│ xyz"
   val text = if (isQuote) {
-    "> " + substring(1).trimStart()
+    "│ " + substring(1).trimStart()
   } else {
     this
   }
 
+  if (text.length <= maxWidth) {
+    return listOf(text)
+  }
+  val lines = mutableListOf<String>()
   val words = text.split(" ").toMutableList()
   var currentLine = ""
   while (words.isNotEmpty()) {
@@ -123,7 +123,7 @@ fun String.wrapped(maxWidth: Int): List<String> {
         continue
       } else {
         lines.add(currentLine)
-        currentLine = if (isQuote) "> $word" else if (isListItem) "  $word" else word
+        currentLine = if (isQuote) "│ $word" else if (isListItem) "  $word" else word
       }
     } else {
       currentLine = newLine

@@ -59,6 +59,24 @@ class Theme(
         else -> Color(.75F, .75F, .75F)
       }
     }
+
+  val QuoteForeground: Color by lazy {
+    when {
+      backgroundColor != null && foregroundColor != null -> {
+        val [_, _, bgL] = backgroundColor.toHsl()
+        val [fgH, fgS, fgL] = foregroundColor.toHsl()
+        if (bgL < fgL) {
+          // Dark background, light foreground
+          Triple(fgH, fgS, (fgL - .1f).coerceAtLeast(0F)).toColor()
+        } else {
+          // Light background, dark foreground
+          Triple(fgH, fgS, (fgL + .1f).coerceAtMost(1F)).toColor()
+        }
+      }
+
+      else -> Color.Unspecified
+    }
+  }
 }
 
 val LocalTheme: ProvidableCompositionLocal<Theme> = staticCompositionLocalOf { error("No Theme provided") }
