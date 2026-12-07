@@ -197,7 +197,7 @@ private fun StoryList(
                 TextStyle.Dim
               },
               background = if (isFocused) {
-                LocalTheme.current.FocusedBackground
+                LocalTheme.current.focusedBackgroundColor
               } else {
                 Color.Unspecified
               },

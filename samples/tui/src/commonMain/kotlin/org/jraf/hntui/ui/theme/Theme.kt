@@ -34,13 +34,13 @@ import com.jakewharton.mosaic.ui.Color
 import kotlin.math.abs
 
 class Theme(
-  private val backgroundColor: Color?,
+  val backgroundColor: Color?,
   private val foregroundColor: Color?,
 ) {
   // Default to dark if unknown
   private val isDarkTheme @Composable get() = LocalTerminalState.current.theme == Terminal.Theme.Dark || LocalTerminalState.current.theme == Terminal.Theme.Unknown
 
-  val FocusedBackground: Color
+  val focusedBackgroundColor: Color
     @Composable get() {
       return when {
         backgroundColor != null && foregroundColor != null -> {
@@ -60,7 +60,7 @@ class Theme(
       }
     }
 
-  val QuoteForeground: Color by lazy {
+  val quoteForegroundColor: Color by lazy {
     when {
       backgroundColor != null && foregroundColor != null -> {
         val [_, _, bgL] = backgroundColor.toHsl()

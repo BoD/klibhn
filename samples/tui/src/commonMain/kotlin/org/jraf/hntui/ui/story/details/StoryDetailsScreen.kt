@@ -147,28 +147,32 @@ private fun Story(
   Column(
     modifier = Modifier.fillMaxSize(),
   ) {
-    val header = story.toHeaderAnnotatedString(
+    val isFirstCommentFocused = content.focusedCommentId == content.comments.firstOrNull()?.id
+    val headerLines = story.toHeaderAnnotatedString(
       availableWidth = availableWidth,
       commentCount = content.totalCommentCount,
+      isFirstCommentFocused = isFirstCommentFocused,
     )
-    val totalLineCount = header.size + content.comments.sumOf { it.lineCount }
+    val totalLineCount = headerLines.size + content.comments.sumOf { it.lineCount }
     val start = content.scroll
     val end = (content.scroll + availableHeight).coerceAtMost(totalLineCount)
 
     val lines = mutableListOf<AnnotatedString>()
     var lineIndex = 0
-    for (headerLine in header) {
+    for (headerLine in headerLines) {
       if (lineIndex in start..<end) lines += headerLine
       lineIndex++
     }
-    for (comment in content.comments) {
+    for ([commentIdx, comment] in content.comments.withIndex()) {
       if (lineIndex >= end) break
       val commentLineCount = comment.lineCount
       // Only build the comments that overlap the visible range
       if (lineIndex + commentLineCount > start) {
-        val commentLines = comment.toAnnotatedString(availableWidth, isFocused = comment.id == content.focusedCommentId)
-        for ([i, commentLine] in commentLines.withIndex()) {
-          if (lineIndex + i in start..<end) lines += commentLine
+        val isFocused = comment.id == content.focusedCommentId
+        val nextCommentIsFocused = commentIdx + 1 < content.comments.size && content.comments[commentIdx + 1].id == content.focusedCommentId
+        val commentLines = comment.toAnnotatedString(availableWidth, isFocused = isFocused, nextCommentIsFocused = nextCommentIsFocused)
+        for ([commentLineIdx, commentLine] in commentLines.withIndex()) {
+          if (lineIndex + commentLineIdx in start..<end) lines += commentLine
         }
       }
       lineIndex += commentLineCount
@@ -181,7 +185,12 @@ private fun Story(
 
 private val UiComment.lineCount: Int get() = 1 + textLines.size + 1
 
-private fun UiStory.toHeaderAnnotatedString(availableWidth: Int, commentCount: Int): List<AnnotatedString> {
+@Composable
+private fun UiStory.toHeaderAnnotatedString(
+  availableWidth: Int,
+  commentCount: Int,
+  isFirstCommentFocused: Boolean,
+): List<AnnotatedString> {
   return buildList {
     add(
       buildAnnotatedString {
@@ -214,12 +223,32 @@ private fun UiStory.toHeaderAnnotatedString(availableWidth: Int, commentCount: I
       add(AnnotatedString(textLine, SpanStyle(textStyle = if (textLine.startsWith(">")) TextStyle.Italic else TextStyle.Unspecified)))
     }
     // Empty line
-    add(AnnotatedString.Builder("").toAnnotatedString())
+    val backgroundColor = LocalTheme.current.backgroundColor
+    add(
+      if (isFirstCommentFocused && backgroundColor != null) {
+        buildAnnotatedString {
+          withStyle(
+            SpanStyle(
+              color = LocalTheme.current.focusedBackgroundColor,
+              background = backgroundColor,
+            ),
+          ) {
+            append("▂".repeat(availableWidth))
+          }
+        }
+      } else {
+        AnnotatedString.Builder("").toAnnotatedString()
+      },
+    )
   }
 }
 
 @Composable
-private fun UiComment.toAnnotatedString(availableWidth: Int, isFocused: Boolean): List<AnnotatedString> {
+private fun UiComment.toAnnotatedString(
+  availableWidth: Int,
+  isFocused: Boolean,
+  nextCommentIsFocused: Boolean,
+): List<AnnotatedString> {
   val indent = " ".repeat(indent * INDENT_WIDTH)
   return buildList {
     val creationDate = creationDate.formattedRelative()
@@ -229,7 +258,7 @@ private fun UiComment.toAnnotatedString(availableWidth: Int, isFocused: Boolean)
         withStyle(
           SpanStyle(
             background = if (isFocused) {
-              LocalTheme.current.FocusedBackground
+              LocalTheme.current.focusedBackgroundColor
             } else {
               Color.Unspecified
             },
@@ -286,7 +315,7 @@ private fun UiComment.toAnnotatedString(availableWidth: Int, isFocused: Boolean)
             SpanStyle(
               textStyle = (if (isQuote) TextStyle.Italic + TextStyle.Dim else TextStyle.Unspecified),
               background = if (isFocused) {
-                LocalTheme.current.FocusedBackground
+                LocalTheme.current.focusedBackgroundColor
               } else {
                 Color.Unspecified
               },
@@ -306,6 +335,33 @@ private fun UiComment.toAnnotatedString(availableWidth: Int, isFocused: Boolean)
     }
 
     // Separator line
-    add(AnnotatedString.Builder("").toAnnotatedString())
+    val backgroundColor = LocalTheme.current.backgroundColor
+    add(
+      if (isFocused && backgroundColor != null) {
+        buildAnnotatedString {
+          withStyle(
+            SpanStyle(
+              color = backgroundColor,
+              background = LocalTheme.current.focusedBackgroundColor,
+            ),
+          ) {
+            append("▅".repeat(availableWidth))
+          }
+        }
+      } else if (nextCommentIsFocused && backgroundColor != null) {
+        buildAnnotatedString {
+          withStyle(
+            SpanStyle(
+              color = LocalTheme.current.focusedBackgroundColor,
+              background = backgroundColor,
+            ),
+          ) {
+            append("▂".repeat(availableWidth))
+          }
+        }
+      } else {
+        AnnotatedString.Builder("").toAnnotatedString()
+      },
+    )
   }
 }
