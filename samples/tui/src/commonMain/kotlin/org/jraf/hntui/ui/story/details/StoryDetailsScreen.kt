@@ -192,6 +192,9 @@ private fun UiStory.toHeaderAnnotatedString(
   isFirstCommentFocused: Boolean,
 ): List<AnnotatedString> {
   return buildList {
+    for (titleLine in titleLines) {
+      add(AnnotatedString(titleLine, SpanStyle(textStyle = TextStyle.Bold)))
+    }
     add(
       buildAnnotatedString {
         withStyle(SpanStyle(color = Color.Magenta)) {
@@ -213,9 +216,6 @@ private fun UiStory.toHeaderAnnotatedString(
         }
       }.abbreviate(availableWidth),
     )
-    for (titleLine in titleLines) {
-      add(AnnotatedString(titleLine, SpanStyle(textStyle = TextStyle.Bold)))
-    }
     for (urlLine in urlLines) {
       add(AnnotatedString(urlLine, SpanStyle(underlineStyle = UnderlineStyle.Straight)))
     }

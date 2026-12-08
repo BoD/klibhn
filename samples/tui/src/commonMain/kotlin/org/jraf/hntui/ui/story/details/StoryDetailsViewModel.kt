@@ -255,10 +255,10 @@ class StoryDetailsViewModel(
   private fun Story.WithComments.toUiStory(maxWidth: Int): UiStory = UiStory(
     id = id,
     creationDate = creationDate,
-    titleLines = title.htmlWrapped(maxWidth = maxWidth),
+    titleLines = title.htmlWrapped(maxWidth = maxWidth.coerceAtMost(MAX_COMMENT_WIDTH)),
     author = author,
     score = score,
-    textLines = text?.htmlWrapped(maxWidth = maxWidth) ?: emptyList(),
+    textLines = text?.htmlWrapped(maxWidth = maxWidth.coerceAtMost(MAX_COMMENT_WIDTH)) ?: emptyList(),
     urlLines = url?.wrapped(maxWidth = maxWidth) ?: emptyList(),
   )
 
