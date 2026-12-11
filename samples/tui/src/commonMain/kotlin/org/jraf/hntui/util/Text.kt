@@ -122,8 +122,28 @@ fun String.wrapped(maxWidth: Int): List<String> {
         words.addAll(0, word.split(maxWidth, maxWidth - currentLine.length - 1))
         continue
       } else {
-        lines.add(currentLine)
-        currentLine = if (isQuote) "│ $word" else if (isListItem) "  $word" else word
+        val syllables = word.syllabify().split("\u00AD")
+        val candidates = (syllables.size - 1 downTo 1).map { idx ->
+          buildString {
+            append(syllables.take(idx).joinToString(""))
+            append("-")
+          } to syllables.drop(idx).joinToString("")
+        }
+        val [prefix, suffix] = candidates.firstOrNull { [prefix, _] ->
+          val newLineWithPrefix = if (currentLine.isEmpty()) {
+            prefix
+          } else {
+            "$currentLine $prefix"
+          }
+          prefix.length >= 5 && newLineWithPrefix.length <= maxWidth
+        } ?: ("" to word)
+        if (prefix.isNotEmpty()) {
+          lines.add("$currentLine $prefix")
+          currentLine = if (isQuote) "│ $suffix" else if (isListItem) "  $suffix" else suffix
+        } else {
+          lines.add(currentLine)
+          currentLine = if (isQuote) "│ $word" else if (isListItem) "  $word" else word
+        }
       }
     } else {
       currentLine = newLine
@@ -158,3 +178,5 @@ fun String.htmlToText(): String {
 fun String.htmlWrapped(maxWidth: Int): List<String> {
   return htmlToText().split("\n").wrapped(maxWidth)
 }
+
+expect fun String.syllabify(): String

@@ -49,6 +49,7 @@ kotlin {
       dependencies {
         implementation(libs.logback)
         implementation(libs.sqldelight.sqliteDriver)
+        implementation(libs.syllabreak)
       }
     }
 

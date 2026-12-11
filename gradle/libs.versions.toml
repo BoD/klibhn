@@ -15,6 +15,7 @@ klibregexdsl = "1.1.0"
 sqldelight = "2.4.1"
 kotlinEnvVar = "1.0.6"
 apiWatchdog = "0.3.1"
+syllabreak-kotlin = "0.20.1"
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
@@ -46,3 +47,4 @@ sqldelight-coroutines = { group = "app.cash.sqldelight", name = "coroutines-exte
 sqldelight-sqliteDriver = { group = "app.cash.sqldelight", name = "sqlite-driver", version.ref = "sqldelight" }
 sqldelight-nativeDriver = { group = "app.cash.sqldelight", name = "native-driver", version.ref = "sqldelight" }
 kotlinEnvVar = { group = "dev.scottpierce", name = "kotlin-env-var", version.ref = "kotlinEnvVar" }
+syllabreak = { group = "fm.apakabar", name = "syllabreak-kotlin", version.ref = "syllabreak-kotlin" }
