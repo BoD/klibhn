@@ -55,6 +55,7 @@ import org.jraf.hntui.util.WithConstraints
 import org.jraf.hntui.util.abbreviate
 import org.jraf.hntui.util.formattedRelative
 import org.jraf.hntui.util.htmlToText
+import org.jraf.hntui.util.withLink
 import org.jraf.klibhn.model.Story
 
 @Composable
@@ -182,9 +183,10 @@ private fun StoryList(
       },
   ) {
     for (story in content.stories.drop(content.scroll).take(availableHeight)) {
-      val url = story.urlAbbreviated ?: ""
+      val urlAbbreviated = story.urlAbbreviated
+      val urlAbbreviatedLength = urlAbbreviated?.length ?: 0
       val creationDate = story.creationDate.formattedRelative()
-      val title = story.title.htmlToText().abbreviate(availableWidth - 1 - creationDate.length - 1 - url.length)
+      val title = story.title.htmlToText().abbreviate(availableWidth - 1 - creationDate.length - 1 - urlAbbreviatedLength)
       val isFocused = content.focusedIndex == story.index
       val isUnread = !story.isViewed
       Text(
@@ -212,20 +214,22 @@ private fun StoryList(
             ) {
               append(creationDate)
             }
-            append(" ")
-            withStyle(
-              SpanStyle(
-                color = Color.Green,
-                textStyle = TextStyle.Dim,
-              ),
-            ) {
-              append(url)
+            if (urlAbbreviated != null) {
+              append(" ")
+              withStyle(
+                SpanStyle(
+                  color = Color.Green,
+                  textStyle = TextStyle.Dim,
+                ),
+              ) {
+                append(urlAbbreviated.withLink(story.url!!))
+              }
             }
             if (isFocused) {
               val padding = availableWidth -
                 creationDate.length -
                 1 - title.length -
-                1 - url.length
+                1 - urlAbbreviatedLength
               if (padding > 0) {
                 append(" ".repeat(padding))
               }

@@ -29,12 +29,11 @@ import com.jakewharton.mosaic.runMosaicBlocking
 import com.jakewharton.mosaic.tty.Tty
 import com.jakewharton.mosaic.ui.Color
 import kotlinx.coroutines.runBlocking
-import kotlinx.io.Buffer
-import kotlinx.io.readString
 import org.jraf.hntui.ui.ApplicationViewModelStoreOwner
 import org.jraf.hntui.ui.main.MainScreen
 import org.jraf.hntui.ui.theme.LocalTheme
 import org.jraf.hntui.ui.theme.Theme
+import org.jraf.hntui.util.readColor
 
 fun main(av: Array<String>) {
   var foregroundColor: Color? = null
@@ -55,28 +54,5 @@ fun main(av: Array<String>) {
     ) {
       MainScreen()
     }
-  }
-}
-
-private fun Tty.readColor(code: Int): Color? {
-  print("\u001b]$code;?\u001b\\")
-  val buffer = ByteArray(32)
-  val readCount = readWithTimeout(buffer = buffer, offset = 0, count = buffer.size, timeoutMillis = 250)
-  val response = Buffer().let {
-    it.write(buffer, 0, readCount)
-    it.readString()
-  }.trimEnd { !it.isLetterOrDigit() }
-  return if (response.startsWith("\u001b]$code;")) {
-    val color = response.removePrefix("\u001b]$code;").removeSuffix("\u001b\u005c")
-    val [r, g, b] = color.substringAfter(':').split("/").map {
-      if (it.length == 4) {
-        it.hexToInt() / 256
-      } else {
-        it.hexToInt()
-      }
-    }
-    Color(r, g, b)
-  } else {
-    null
   }
 }

@@ -42,6 +42,7 @@ kotlin {
         implementation(libs.sqldelight.runtime)
         implementation(libs.sqldelight.coroutines)
         implementation(libs.kotlinEnvVar)
+        implementation(libs.klibregexdsl)
       }
     }
 

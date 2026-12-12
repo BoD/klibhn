@@ -27,7 +27,6 @@ package org.jraf.hntui.util
 
 import com.jakewharton.mosaic.text.AnnotatedString
 import com.jakewharton.mosaic.text.buildAnnotatedString
-import com.jakewharton.mosaic.text.withStyle
 
 fun String.abbreviate(maxLength: Int): String {
   if (length <= maxLength) return this
@@ -40,17 +39,50 @@ fun String.abbreviate(maxLength: Int): String {
 
 fun AnnotatedString.abbreviate(maxLength: Int): AnnotatedString {
   if (length <= maxLength) return this
-  if (maxLength == 1) return buildAnnotatedString { append("…") }
   if (maxLength <= 0) return buildAnnotatedString {}
-  return buildAnnotatedString {
-    val abbreviated = take(maxLength - 1)
-    val spacesSuffix = abbreviated.takeLastWhile { it.isWhitespace() }
-    val trimmedAbbreviated = abbreviated.trimEnd() as AnnotatedString
-    append(trimmedAbbreviated)
-    withStyle(trimmedAbbreviated.spanStyles.last().item) {
-      append("…")
+
+  var index = 0
+  var visibleLength = 0
+  var linkOpen = false
+  var trimmedEnd = 0
+  var linkOpenAtTrimmedEnd = false
+  val spacesSuffix = StringBuilder()
+  val osc8Sequences = osc8Regex.findAll(text).iterator()
+  var osc8Sequence = if (osc8Sequences.hasNext()) osc8Sequences.next() else null
+  while (index < length) {
+    if (osc8Sequence != null && index == osc8Sequence.range.first) {
+      linkOpen = osc8Sequence.groupValues[1].isNotEmpty()
+      index = osc8Sequence.range.last + 1
+      osc8Sequence = if (osc8Sequences.hasNext()) osc8Sequences.next() else null
+      continue
     }
-    append(spacesSuffix)
+
+    val char = this[index++]
+    if (char.isHighSurrogate() && index < length && this[index].isLowSurrogate()) index++
+    visibleLength++
+    if (visibleLength > maxLength) break
+    if (visibleLength == maxLength) continue // Leave room for the ellipsis.
+    if (char.isWhitespace()) {
+      spacesSuffix.append(char)
+    } else {
+      trimmedEnd = index
+      linkOpenAtTrimmedEnd = linkOpen
+      spacesSuffix.clear()
+    }
+  }
+  if (visibleLength <= maxLength) return this
+
+  return buildAnnotatedString {
+    val original = this@abbreviate
+    append(original, 0, trimmedEnd)
+    if (linkOpenAtTrimmedEnd) append(OSC_8_CLOSE)
+    append("…")
+    for (span in original.spanStyles) {
+      if (trimmedEnd - 1 in span.start until span.end) {
+        addStyle(span.item, trimmedEnd, length)
+      }
+    }
+    append(spacesSuffix.toString())
   }
 }
 

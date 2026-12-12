@@ -110,6 +110,7 @@ class StoryListViewModel(
     val index: Int,
     val creationDate: Instant,
     val title: String,
+    val url: String?,
     val urlAbbreviated: String?,
     val isViewed: Boolean,
   )
@@ -190,6 +191,7 @@ class StoryListViewModel(
         index = index,
         creationDate = overview.creationDate,
         title = overview.title,
+        url = overview.url,
         urlAbbreviated = overview.url?.shortenedUrl(),
         isViewed = overview.id in viewedStoryIds,
       )
