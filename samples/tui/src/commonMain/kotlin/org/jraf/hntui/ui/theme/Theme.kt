@@ -67,10 +67,10 @@ class Theme(
         val [fgH, fgS, fgL] = foregroundColor.toHsl()
         if (bgL < fgL) {
           // Dark background, light foreground
-          Triple(fgH, fgS, (fgL - .1f).coerceAtLeast(0F)).toColor()
+          Triple(fgH, fgS, (fgL + .1f).coerceAtMost(1F)).toColor()
         } else {
           // Light background, dark foreground
-          Triple(fgH, fgS, (fgL + .1f).coerceAtMost(1F)).toColor()
+          Triple(fgH, fgS, (fgL - .1f).coerceAtLeast(0F)).toColor()
         }
       }
 

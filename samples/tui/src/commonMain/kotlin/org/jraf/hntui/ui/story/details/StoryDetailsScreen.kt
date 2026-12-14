@@ -220,7 +220,16 @@ private fun UiStory.toHeaderAnnotatedString(
       add(AnnotatedString(urlLine, SpanStyle(underlineStyle = UnderlineStyle.Straight)))
     }
     for (textLine in textLines) {
-      add(AnnotatedString(textLine, SpanStyle(textStyle = if (textLine.startsWith(">")) TextStyle.Italic else TextStyle.Unspecified)))
+      val isQuote = textLine.startsWith("│")
+      add(
+        AnnotatedString(
+          textLine,
+          SpanStyle(
+            textStyle = if (isQuote) TextStyle.Italic else TextStyle.Unspecified,
+            color = if (isQuote) LocalTheme.current.quoteForegroundColor else Color.Unspecified,
+          ),
+        ),
+      )
     }
     // Empty line
     val backgroundColor = LocalTheme.current.backgroundColor
@@ -313,7 +322,8 @@ private fun UiComment.toAnnotatedString(
         buildAnnotatedString {
           withStyle(
             SpanStyle(
-              textStyle = (if (isQuote) TextStyle.Italic + TextStyle.Dim else TextStyle.Unspecified),
+              textStyle = if (isQuote) TextStyle.Italic else TextStyle.Unspecified,
+              color = if (isQuote) LocalTheme.current.quoteForegroundColor else Color.Unspecified,
               background = if (isFocused) {
                 LocalTheme.current.focusedBackgroundColor
               } else {
