@@ -4,7 +4,14 @@
 
 A [Hacker News](https://news.ycombinator.com/) client library for Kotlin.
 
-KLibHn is a Kotlin Multiplatform library to retrieve paginated lists of stories, and individual stories with their comment threads.
+KLibHn is a Kotlin Multiplatform library to retrieve paginated lists of stories, and individual stories with their comment threads,
+from Hacker News.
+
+Note: there is an [official Hacker News API](https://github.com/hackernews/api), but it requires to make one request per story or comment,
+which is very inefficient. There is also the [Algolia HN API](https://hn.algolia.com/api), but it doesn't return comments sorted by their
+rank,
+making it unsuitable for a proper Hacker News client. Therefore this library parses the Hacker News website's HTML with a bunch of regular
+expressions. This is far from ideal of course, but the website has been remarkably stable over the years.
 
 ## Usage
 

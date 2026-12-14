@@ -1,6 +1,6 @@
+
 import com.gradleup.librarian.gradle.Librarian
 import kotlinx.library.watchdog.ExplicitApiRequirement
-import kotlinx.library.watchdog.WatchdogSeverity
 
 plugins {
   alias(libs.plugins.kotlin.multiplatform)
@@ -61,8 +61,6 @@ kotlin {
 
 apiWatchdog {
   explicitApiRequirement = ExplicitApiRequirement.SKIP
-
-  undocumentedPublicApi = WatchdogSeverity.NONE
 
   javaInterop {
     enabled = false

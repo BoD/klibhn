@@ -25,6 +25,11 @@
 
 package org.jraf.klibhn
 
+/**
+ * Marks library-internal APIs and extension points that can change without notice.
+ *
+ * On an interface annotated with [SubclassOptInRequired], the opt-in applies to implementing or extending the interface.
+ */
 @RequiresOptIn
 @Retention(AnnotationRetention.BINARY)
 annotation class InternalKLibHnApi

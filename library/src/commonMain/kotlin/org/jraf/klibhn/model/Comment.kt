@@ -32,21 +32,41 @@ import org.jraf.klibhn.internal.model.CommentImpl
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
+/** A comment in a Hacker News story discussion. */
 @SubclassOptInRequired(InternalKLibHnApi::class)
 interface Comment {
+  /** The Hacker News ID of the comment. */
   val id: Id
+
+  /** The instant when the comment was posted. */
   val creationDate: Instant
+
+  /** The Hacker News username of the commenter. */
   val author: String
+
+  /** The comment body as an HTML fragment. */
   val text: String
+
+  /** Direct replies to this comment, each with its own replies. */
   val comments: List<Comment>
+
+  /** The comment this is a direct reply to, or `null` for a top-level comment. */
   val parentComment: Comment?
 
+  /** A Hacker News item ID identifying a comment. */
   @SubclassOptInRequired(InternalKLibHnApi::class)
   interface Id {
+    /** The numeric Hacker News item ID. */
     val id: Long
   }
 
+  /** Factories for comment IDs. */
   companion object {
+    /**
+     * Creates a comment ID from a numeric Hacker News item ID.
+     *
+     * @param id The numeric ID of the comment.
+     */
     fun Id(id: Long): Id = CommentImpl.Id(id)
   }
 }
