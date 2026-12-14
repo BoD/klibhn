@@ -1,5 +1,40 @@
-# klibhn
+# KLibHn
 
-A HackerNews API client library for Kotlin.
+[![Snapshots](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Forg%2Fjraf%2Fklibhn%2Fklibhn-jvm%2Fmaven-metadata.xml&style=flat-square&label=snapshots&color=%2315252D&strategy=latestProperty)](https://central.sonatype.com/repository/maven-snapshots/org/jraf/klibhn/klibhn-jvm/maven-metadata.xml)
 
-Work in progress!!!
+A [Hacker News](https://news.ycombinator.com/) client library for Kotlin.
+
+KLibHn is a Kotlin Multiplatform library to retrieve paginated lists of stories, and individual stories with their comment threads.
+
+## Usage
+
+Add the library to your Kotlin project:
+
+```kotlin
+dependencies {
+  implementation("org.jraf.klibhn:klibhn:$latest_version")
+}
+```
+
+Create an `HnClient` and fetch stories and comments from a coroutine.
+
+```kotlin
+import org.jraf.klibhn.client.HnClient
+import org.jraf.klibhn.client.getStories
+
+suspend fun printStory() {
+  HnClient().use { client ->
+    val page = client.getStories().getOrThrow()
+    val firstStory = page.stories.firstOrNull() ?: return
+    val story = client.getStoryWithComments(firstStory.id).getOrThrow()
+    println("${story.title} (${story.commentCount} comments)")
+  }
+}
+```
+
+`getStories` and `getStoryWithComments` return Kotlin `Result` values. By default, `getStories()` fetches the best stories from the past
+48 hours. Pass `HnClient.SortBy.New(next = null)` to start with the newest stories, or pass `page.nextPage` to `getStories` to continue
+with the same feed.
+
+See the [simple sample](samples/simple/src/commonMain/kotlin/org/jraf/klibhn/sample/simple/Simple.kt) for a complete example and the
+[terminal client](samples/tui) for an interactive one.
