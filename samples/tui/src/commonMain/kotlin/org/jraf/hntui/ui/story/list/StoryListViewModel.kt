@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -82,6 +83,11 @@ class StoryListViewModel(
       HnClient.SortBy.New(
         next = null,
       ),
+    ),
+    Pool(
+      HnClient.SortBy.Pool(
+        next = null,
+      ),
     )
   }
 
@@ -116,8 +122,10 @@ class StoryListViewModel(
   )
 
   private val screenDimensions = MutableStateFlow<Dimensions?>(null)
-  private val sortBy = storageRepository.getPreference(StorageRepository.PREFERENCE_KEY_SORT_BY, SortBy.Best48.name)
-    .map { SortBy.valueOf(it) }
+  private val storedSortBy: Flow<SortBy> =
+    storageRepository.getPreference(StorageRepository.PREFERENCE_KEY_SORT_BY, SortBy.Best48.name)
+      .map { SortBy.valueOf(it) }
+  private val sortBy = storedSortBy
     .stateIn(
       scope = viewModelScope,
       started = SharingStarted.WhileSubscribed(5.seconds),
@@ -153,6 +161,8 @@ class StoryListViewModel(
     }
 
     viewModelScope.launch {
+      // `sortBy` may still hold its initial value at this point, so wait for the stored one before the first load.
+      nextPage = storedSortBy.first().hnClientSortBy
       reloadSignal.flatMapLatest { requestedStoryCount }.collect { requestedStoryCount ->
         while (true) {
           val currentStoryCount = storyOverviews.value.getOrElse { emptyList() }.size
@@ -262,12 +272,17 @@ class StoryListViewModel(
   private fun setSortBy(sortBy: SortBy) {
     viewModelScope.launch {
       storageRepository.setPreference(StorageRepository.PREFERENCE_KEY_SORT_BY, sortBy.name)
-      reload()
+      // Pass the new value explicitly, as `this.sortBy` may not have received it yet.
+      reload(sortBy)
     }
   }
 
   fun reload() {
-    nextPage = sortBy.value.hnClientSortBy
+    reload(sortBy.value)
+  }
+
+  private fun reload(sortBy: SortBy) {
+    nextPage = sortBy.hnClientSortBy
     scroll.value = 0
     focusedIndex.value = 0
     storyOverviews.value = Result.success(emptyList())

@@ -41,8 +41,8 @@ suspend fun printStory() {
 ```
 
 `getStories` and `getStoryWithComments` return Kotlin `Result` values. By default, `getStories()` fetches the best stories from the past
-48 hours. Pass `HnClient.SortBy.New(next = null)` to start with the newest stories, or pass `page.nextPage` to `getStories` to continue
-with the same feed.
+48 hours. Pass `HnClient.SortBy.New(next = null)` to start with the newest stories, `HnClient.SortBy.Pool(next = null)` for the
+[second-chance pool](https://news.ycombinator.com/pool), or pass `page.nextPage` to `getStories` to continue with the same feed.
 
 See the [simple sample](samples/simple/src/commonMain/kotlin/org/jraf/klibhn/sample/simple/Simple.kt) for a complete example and the
 [terminal client](samples/tui) for an interactive one.

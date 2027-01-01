@@ -145,6 +145,12 @@ internal class HnStoryListHtmlParser {
         val next = checkNotNull(parameters["next"]?.toIntOrNull()) { "Invalid next story ID" }
         SortBy.New(next = next)
       }
+
+      is SortBy.Pool -> {
+        check(path == "pool") { "Expected a pool stories pagination link" }
+        val next = checkNotNull(parameters["next"]?.toIntOrNull()) { "Invalid next story ID" }
+        SortBy.Pool(next = next)
+      }
     }
     @Suppress("UNCHECKED_CAST")
     return nextPage as T

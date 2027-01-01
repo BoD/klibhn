@@ -55,6 +55,10 @@ internal class HnService(
         parameter("p", sortBy.page)
         parameter("h", sortBy.spanHours)
       }
+
+      is SortBy.Pool -> httpClient.get("$BASE_URL/pool") {
+        parameter("next", sortBy.next)
+      }
     }
     return storyListParser.parseStoryList(response.body(), sortBy)
   }

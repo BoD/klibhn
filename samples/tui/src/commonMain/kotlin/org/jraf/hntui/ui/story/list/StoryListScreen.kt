@@ -130,6 +130,7 @@ fun StoryListScreen(
       StoryListViewModel.SortBy.Best48 -> "Best 2d"
       StoryListViewModel.SortBy.Best24 -> "Best 1d"
       StoryListViewModel.SortBy.New -> "New"
+      StoryListViewModel.SortBy.Pool -> "Pool"
     }
     StatusBar("[↑/↓] Navigate", "[Enter] Open", "[r/F5] Reload", "[v] Toggle Viewed", "[s/F6] Sort: $sort", "[q/Esc] Quit")
   }

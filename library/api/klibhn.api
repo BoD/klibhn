@@ -67,9 +67,14 @@ public abstract interface class org/jraf/klibhn/client/HnClient$SortBy$Best : or
 public final class org/jraf/klibhn/client/HnClient$SortBy$Companion {
 	public final fun Best (II)Lorg/jraf/klibhn/client/HnClient$SortBy$Best;
 	public final fun New (Ljava/lang/Integer;)Lorg/jraf/klibhn/client/HnClient$SortBy$New;
+	public final fun Pool (Ljava/lang/Integer;)Lorg/jraf/klibhn/client/HnClient$SortBy$Pool;
 }
 
 public abstract interface class org/jraf/klibhn/client/HnClient$SortBy$New : org/jraf/klibhn/client/HnClient$SortBy {
+	public abstract fun getNext ()Ljava/lang/Integer;
+}
+
+public abstract interface class org/jraf/klibhn/client/HnClient$SortBy$Pool : org/jraf/klibhn/client/HnClient$SortBy {
 	public abstract fun getNext ()Ljava/lang/Integer;
 }
 

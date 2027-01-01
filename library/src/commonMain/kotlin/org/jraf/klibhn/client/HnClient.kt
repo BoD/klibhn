@@ -152,6 +152,13 @@ interface HnClient : AutoCloseable {
       val spanHours: Int
     }
 
+    /** Selects stories from the second-chance pool: older stories picked to get another chance at the front page. */
+    @IntentionallyOpen(reason = ExemptionReason.API_DESIGN)
+    interface Pool : SortBy {
+      /** The story ID supplied by Hacker News to fetch the next page, or `null` for the first page. */
+      val next: Int?
+    }
+
     /** Factories for story feed and pagination parameters. */
     companion object {
       /**
@@ -168,6 +175,13 @@ interface HnClient : AutoCloseable {
        * @param spanHours The number of hours to look back for stories.
        */
       fun Best(page: Int, spanHours: Int): Best = SortByImpl.Best(page = page, spanHours = spanHours)
+
+      /**
+       * Selects a page of stories from the second-chance pool.
+       *
+       * @param next The story ID from the previous page's [StoriesResult.nextPage], or `null` for the first page.
+       */
+      fun Pool(next: Int?): Pool = SortByImpl.Pool(next = next)
     }
   }
 

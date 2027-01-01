@@ -41,4 +41,8 @@ internal object SortByImpl {
       require(spanHours > 0) { "spanHours must be > 0" }
     }
   }
+
+  data class Pool(
+    override val next: Int?,
+  ) : HnClient.SortBy.Pool
 }

@@ -79,9 +79,15 @@ abstract interface org.jraf.klibhn.client/HnClient : kotlin/AutoCloseable { // o
                 abstract fun <get-next>(): kotlin/Int? // org.jraf.klibhn.client/HnClient.SortBy.New.next.<get-next>|<get-next>(){}[0]
         }
 
+        abstract interface Pool : org.jraf.klibhn.client/HnClient.SortBy { // org.jraf.klibhn.client/HnClient.SortBy.Pool|null[0]
+            abstract val next // org.jraf.klibhn.client/HnClient.SortBy.Pool.next|{}next[0]
+                abstract fun <get-next>(): kotlin/Int? // org.jraf.klibhn.client/HnClient.SortBy.Pool.next.<get-next>|<get-next>(){}[0]
+        }
+
         final object Companion { // org.jraf.klibhn.client/HnClient.SortBy.Companion|null[0]
             final fun Best(kotlin/Int, kotlin/Int): org.jraf.klibhn.client/HnClient.SortBy.Best // org.jraf.klibhn.client/HnClient.SortBy.Companion.Best|Best(kotlin.Int;kotlin.Int){}[0]
             final fun New(kotlin/Int?): org.jraf.klibhn.client/HnClient.SortBy.New // org.jraf.klibhn.client/HnClient.SortBy.Companion.New|New(kotlin.Int?){}[0]
+            final fun Pool(kotlin/Int?): org.jraf.klibhn.client/HnClient.SortBy.Pool // org.jraf.klibhn.client/HnClient.SortBy.Companion.Pool|Pool(kotlin.Int?){}[0]
         }
     }
 

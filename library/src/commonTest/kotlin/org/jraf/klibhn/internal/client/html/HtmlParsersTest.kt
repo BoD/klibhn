@@ -23,8 +23,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalTime::class)
-
 package org.jraf.klibhn.internal.client.html
 
 import io.ktor.utils.io.readText
@@ -38,7 +36,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import kotlin.time.ExperimentalTime
 
 class HtmlParsersTest {
   private fun readFixture(fileName: String): String {
@@ -75,6 +72,16 @@ class HtmlParsersTest {
     assertEquals(30, stories.size)
     assertEquals(listOf(50714360L, 50714359L, 50714350L), stories.take(3).map { it.id.id })
     assertEquals(50714035L, stories.last().id.id)
+  }
+
+  @Test
+  fun parsePoolStoriesInPageOrder() {
+    val result = HnStoryListHtmlParser().parseStoryList(readFixture("stories-pool.html"), SortBy.Pool(next = null))
+    val stories = result.stories
+    assertEquals(51120890, result.nextPage.next)
+    assertEquals(30, stories.size)
+    assertEquals(listOf(51147904L, 51143447L, 51142955L), stories.take(3).map { it.id.id })
+    assertEquals(51122603L, stories.last().id.id)
   }
 
   @Test
