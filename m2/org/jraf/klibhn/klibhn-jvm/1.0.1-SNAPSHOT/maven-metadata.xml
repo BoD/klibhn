@@ -3,38 +3,38 @@
   <groupId>org.jraf.klibhn</groupId>
   <artifactId>klibhn-jvm</artifactId>
   <versioning>
-    <lastUpdated>20270101151529</lastUpdated>
+    <lastUpdated>20270101211223</lastUpdated>
     <snapshot>
-      <timestamp>20270101.151529</timestamp>
+      <timestamp>20270101.211223</timestamp>
       <buildNumber>1</buildNumber>
     </snapshot>
     <snapshotVersions>
       <snapshotVersion>
-        <extension>jar</extension>
-        <value>1.0.1-20270101.151529-1</value>
-        <updated>20270101151529</updated>
+        <extension>pom</extension>
+        <value>1.0.1-20270101.211223-1</value>
+        <updated>20270101211223</updated>
       </snapshotVersion>
       <snapshotVersion>
-        <extension>module</extension>
-        <value>1.0.1-20270101.151529-1</value>
-        <updated>20270101151529</updated>
-      </snapshotVersion>
-      <snapshotVersion>
-        <classifier>sources</classifier>
         <extension>jar</extension>
-        <value>1.0.1-20270101.151529-1</value>
-        <updated>20270101151529</updated>
+        <value>1.0.1-20270101.211223-1</value>
+        <updated>20270101211223</updated>
       </snapshotVersion>
       <snapshotVersion>
         <classifier>javadoc</classifier>
         <extension>jar</extension>
-        <value>1.0.1-20270101.151529-1</value>
-        <updated>20270101151529</updated>
+        <value>1.0.1-20270101.211223-1</value>
+        <updated>20270101211223</updated>
       </snapshotVersion>
       <snapshotVersion>
-        <extension>pom</extension>
-        <value>1.0.1-20270101.151529-1</value>
-        <updated>20270101151529</updated>
+        <extension>module</extension>
+        <value>1.0.1-20270101.211223-1</value>
+        <updated>20270101211223</updated>
+      </snapshotVersion>
+      <snapshotVersion>
+        <classifier>sources</classifier>
+        <extension>jar</extension>
+        <value>1.0.1-20270101.211223-1</value>
+        <updated>20270101211223</updated>
       </snapshotVersion>
     </snapshotVersions>
   </versioning>
