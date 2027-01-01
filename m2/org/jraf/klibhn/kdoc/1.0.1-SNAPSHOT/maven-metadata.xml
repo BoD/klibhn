@@ -3,22 +3,22 @@
   <groupId>org.jraf.klibhn</groupId>
   <artifactId>kdoc</artifactId>
   <versioning>
-    <lastUpdated>20270101145212</lastUpdated>
+    <lastUpdated>20270101151529</lastUpdated>
     <snapshot>
-      <timestamp>20270101.145212</timestamp>
+      <timestamp>20270101.151529</timestamp>
       <buildNumber>1</buildNumber>
     </snapshot>
     <snapshotVersions>
       <snapshotVersion>
         <classifier>javadoc</classifier>
         <extension>jar</extension>
-        <value>1.0.1-20270101.145212-1</value>
-        <updated>20270101145212</updated>
+        <value>1.0.1-20270101.151529-1</value>
+        <updated>20270101151529</updated>
       </snapshotVersion>
       <snapshotVersion>
         <extension>pom</extension>
-        <value>1.0.1-20270101.145212-1</value>
-        <updated>20270101145212</updated>
+        <value>1.0.1-20270101.151529-1</value>
+        <updated>20270101151529</updated>
       </snapshotVersion>
     </snapshotVersions>
   </versioning>
