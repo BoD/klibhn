@@ -1,0 +1,16 @@
+#!/bin/sh
+# Called by sshd (ForceCommand) for each session.
+# Identifies the user by a hash of the public key they authenticated with.
+set -eu
+
+# The file at $SSH_USER_AUTH (see ExposeAuthInfo) contains a line like: `publickey ssh-ed25519 AAAA...`
+key=$(awk '$1 == "publickey" { print $2, $3; exit }' "$SSH_USER_AUTH")
+if [ -z "$key" ]; then
+    echo 'Could not determine your public key' >&2
+    exit 1
+fi
+HN_USER=$(printf '%s' "$key" | sha256sum | cut -d ' ' -f 1)
+export HN_USER
+
+echo 'Loading...'
+exec /opt/hn/tui-jvm/bin/tui

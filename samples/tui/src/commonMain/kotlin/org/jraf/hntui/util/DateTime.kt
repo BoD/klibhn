@@ -26,7 +26,7 @@
 package org.jraf.hntui.util
 
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
@@ -36,7 +36,7 @@ import kotlin.time.Instant
 
 @OptIn(FormatStringsInDatetimeFormats::class)
 fun Instant.formatted(): String {
-  return toLocalDateTime(TimeZone.currentSystemDefault()).format(
+  return toLocalDateTime(TimeZoneContext.System.currentTimeZone()).format(
     LocalDateTime.Format {
       byUnicodePattern("uuuu-MM-dd HH:mm")
     },

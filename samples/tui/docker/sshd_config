@@ -2,16 +2,22 @@ Port 2222
 HostKey /var/lib/ssh-host-keys/ssh_host_ed25519_key
 AllowUsers hn
 UsePAM no
-PasswordAuthentication yes
-PermitEmptyPasswords yes
-AuthenticationMethods none
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+# Any key is accepted: it is used to identify users, not to restrict access.
+AuthenticationMethods publickey
+AuthorizedKeysFile none
+AuthorizedKeysCommand /usr/local/bin/accept-any-key %t %k
+AuthorizedKeysCommandUser nobody
+# Makes the key available to start-tui, via SSH_USER_AUTH.
+ExposeAuthInfo yes
 DisableForwarding yes
 PermitTTY yes
 PermitUserRC no
 PrintMotd no
 PrintLastLog no
-AcceptEnv COLORTERM TERM_PROGRAM TERM_PROGRAM_VERSION HN_USER
+AcceptEnv COLORTERM TERM_PROGRAM TERM_PROGRAM_VERSION
 # Mosaic loads its native terminal library from the JVM classpath.
 # Also we force true colors, even if we don't really know if the terminal supports it, but it's 2026.
 SetEnv LANG=C.UTF-8 TUI_OPTS=--enable-native-access=ALL-UNNAMED COLORTERM=truecolor
-ForceCommand echo 'Loading...'; exec /opt/hn/tui-jvm/bin/tui
+ForceCommand /usr/local/bin/start-tui

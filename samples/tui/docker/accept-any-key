@@ -1,0 +1,4 @@
+#!/bin/sh
+# Called by sshd (AuthorizedKeysCommand) with the type and base64 of the key offered by the client.
+# Echoing it back authorizes it: anybody can connect, but sshd still verifies that they own the key.
+printf '%s %s\n' "$1" "$2"
